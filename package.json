@@ -2,7 +2,7 @@
   "name": "sign-my-readme",
   "version": "0.1.0",
   "private": true,
-  "description": "A guestbook for your GitHub readme, signed by hand",
+  "description": "Let people sign your GitHub profile",
   "license": "MIT",
   "author": "Nikos",
   "type": "module",

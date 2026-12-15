@@ -14,10 +14,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
         </p>
       )}
       <div className="intro">
-        <h1>A guestbook for your GitHub readme, signed by hand</h1>
+        <h1>Let people sign your GitHub profile</h1>
         <p>
-          You get your own wall for your GitHub profile. People who visit it click the wall and draw their name, and you
-          pick who goes up.
+          You get a wall for your readme and a link to send. People draw their name on it, and once you approve it they
+          are on your profile.
         </p>
         <a className="main" href={start}>
           {loggedIn ? "Open your wall" : "Get your wall"}

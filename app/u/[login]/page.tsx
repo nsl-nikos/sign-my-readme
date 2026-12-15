@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { SignForm } from "@/components/SignForm";
 import { Wall } from "@/components/Wall";
+import { Loading } from "@/components/Written";
 import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { isLogin } from "@/lib/site";
-import { store } from "@/lib/store";
+import { store, type Wall as WallInfo } from "@/lib/store";
 import { maxShown } from "@/lib/wall";
 import { themes } from "@/themes";
 
@@ -19,8 +21,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SignPage({ params }: Props) {
   const { login } = await params;
   const wall = isLogin(login) ? await store().wall(login) : null;
+  // outside of the Suspense, a page that already started cant be a 404 anymore
   if (!wall) notFound();
 
+  return (
+    <>
+      <div className="intro">
+        <h1>Sign the wall of {wall.login}</h1>
+      </div>
+      <Suspense fallback={<Loading />}>
+        <Sign wall={wall} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Sign({ wall }: { wall: WallInfo }) {
   const user = await currentUser();
   const own = user?.id === wall.ownerId;
   const [signatures, total, waiting, mine] = await Promise.all([
@@ -32,14 +48,11 @@ export default async function SignPage({ params }: Props) {
 
   return (
     <>
-      <div className="intro">
-        <h1>Sign the wall of {wall.login}</h1>
-        {own && (
-          <p>
-            This one is yours. <a href="/me">{waiting ? `${waiting} waiting for you to approve` : "Open your wall page"}</a>
-          </p>
-        )}
-      </div>
+      {own && (
+        <p className="lead">
+          This one is yours. <a href="/me">{waiting ? `${waiting} waiting for you to approve` : "Open your wall page"}</a>
+        </p>
+      )}
       <SignForm owner={wall.login} user={user?.login ?? null} signed={mine?.status ?? null} own={own} />
       <section className="preview">
         <Wall

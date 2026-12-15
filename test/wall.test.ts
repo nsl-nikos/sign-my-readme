@@ -60,6 +60,14 @@ test("says how many are waiting, so the owner sees it on their own profile", () 
   expect(footnote(15, 20, 3)).toBe("and 5 more, 3 waiting for approval");
 });
 
+test("a dot is animated too, it has no length to draw along", () => {
+  const strokes = [[100, 100, 200, 100], [150, 60, 150, 60], [150, 50]];
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ login: "bo", strokes }] });
+  expect(svg).toMatch(/@keyframes s0-0\{[^}]*stroke-dashoffset/);
+  expect(svg).toMatch(/@keyframes s0-1\{[^}]*opacity/);
+  expect(svg).toMatch(/@keyframes s0-2\{[^}]*opacity/);
+});
+
 test("the one that goes first is wiped before the others", () => {
   const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: demo, first: 4 });
   const wiped = demo.map((_, i) => Number(svg.match(new RegExp(`@keyframes s${i}-0\\{0%,([\\d.]+)%`))![1]));

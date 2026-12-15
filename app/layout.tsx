@@ -11,8 +11,8 @@ const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], varia
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "sign-my-readme", template: "%s, sign-my-readme" },
-  description: "A guestbook for your GitHub readme, signed by hand.",
+  title: { default: "sign-my-readme", template: "%s | sign-my-readme" },
+  description: "Let people sign your GitHub profile. They draw their name, you approve it, and it shows up in your readme.",
   // the title and the picture are filled in from the page and opengraph-image.png
   openGraph: { siteName: "sign-my-readme", type: "website" },
   twitter: { card: "summary_large_image" },

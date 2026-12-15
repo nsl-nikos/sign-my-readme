@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { deleteWall, setStatus, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
 import { Mine } from "@/components/Mine";
 import { Wall } from "@/components/Wall";
+import { Loading } from "@/components/Written";
 import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { site, snippet } from "@/lib/site";
-import { store, type Entry, type Status } from "@/lib/store";
+import { store, type Entry, type Status, type User } from "@/lib/store";
 import { bounds, strokePath } from "@/lib/strokes";
 import { maxShown } from "@/lib/wall";
 import { themes } from "@/themes";
@@ -20,6 +22,19 @@ const most = 60;
 export default async function MyWall() {
   const user = await currentUser();
   if (!user) redirect("/api/login?next=/me");
+  return (
+    <>
+      <div className="intro">
+        <h1>Your wall</h1>
+      </div>
+      <Suspense fallback={<Loading />}>
+        <Everything user={user} />
+      </Suspense>
+    </>
+  );
+}
+
+async function Everything({ user }: { user: User }) {
   const wall = await store().openWall(user);
   const [waiting, shown, hidden, total, mine] = await Promise.all([
     store().entries(user.id, "waiting", most),
@@ -34,10 +49,9 @@ export default async function MyWall() {
 
   return (
     <>
-      <div className="intro">
-        <h1>Your wall</h1>
-        {first && <p>Sign it yourself first, nobody likes to be the first one. Then put it in your readme.</p>}
-      </div>
+      {first && (
+        <p className="lead">Sign it yourself first, nobody likes to be the first one. Then put it in your readme.</p>
+      )}
       <Mine login={wall.login} signed={mine?.status ?? null} first={first} />
 
       {(!first || waiting.length > 0) && (
@@ -115,7 +129,7 @@ export default async function MyWall() {
   );
 }
 
-const words: Record<Status, string> = { shown: "Show", hidden: "Hide", waiting: "" };
+const word = (from: Status, to: Status) => (to === "hidden" ? "Hide" : from === "waiting" ? "Approve" : "Show");
 
 function List({ entries, actions }: { entries: Entry[]; actions: Status[] }) {
   return (
@@ -130,8 +144,8 @@ function List({ entries, actions }: { entries: Entry[]; actions: Status[] }) {
           <div className="choose">
             {actions.map((status) => (
               <form key={status} action={setStatus.bind(null, entry.signerId, status)}>
-                <button className={status === "shown" ? "main" : "plain"} aria-label={`${words[status]} ${entry.login}`}>
-                  {words[status]}
+                <button className={status === "shown" ? "main" : "plain"} aria-label={`${word(entry.status, status)} ${entry.login}`}>
+                  {word(entry.status, status)}
                 </button>
               </form>
             ))}

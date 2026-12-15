@@ -1,68 +1,110 @@
 <div align="center">
 
-<img src="assets/sticky.svg" alt="a wall of sticky notes with signatures on them, one of them is being signed again" width="100%">
+<a href="https://signmy.ink">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/neon.svg">
+    <img src="assets/sticky.svg" alt="a wall with hand drawn signatures on it, one of them is being signed again" width="100%">
+  </picture>
+</a>
 
 <br>
 
 # sign-my-readme
 
-A guestbook for your GitHub readme, signed by hand.
+Let people sign your GitHub profile.
 
-**[Get yours](https://signmy.ink)** · **[Make a theme](CONTRIBUTING.md)**
+**[Get your wall](https://signmy.ink)** · **[Sign mine](https://signmy.ink/u/nsl-nikos)**
 
 </div>
 
 <br>
 
-Everyone gets their own wall. You put yours in your own readme, and the people who visit it can sign it. The wall above is an example, the people on it are made up.
+## What is it?
+
+A wall of signatures in your GitHub readme. You send people a link, they draw their name, and it shows up on your profile. The people on the wall above are made up, [mine](#sign-mine) is real.
 
 
-## How it works
+## Who can sign it?
 
-1. You log in on [signmy.ink](https://signmy.ink) and get your wall
-2. You paste one line in your readme, and the wall shows up there
-3. Ana visits your profile, clicks the wall and draws her name
-4. You approve it, and Ana is on your wall with her profile picture
-
-You can't draw inside a GitHub readme, so clicking the wall opens your page on signmy.ink. On that page every signature opens the GitHub profile of who made it.
+Anyone with a GitHub account: people who use your projects, friends, whoever visits your profile. They have to log in to sign, so every name and picture on your wall is a real GitHub account and not something you typed in yourself.
 
 
-## Sign mine
+## Where do they sign?
 
-This one is real. Click it and leave your name.
-
-[![the wall of nsl-nikos](https://sign-my-readme.vercel.app/u/nsl-nikos/wall.svg)](https://sign-my-readme.vercel.app/u/nsl-nikos)
+On your page, `signmy.ink/u/your-name`. You can send that link to anyone, and clicking the wall in your readme opens it too. They can draw with a mouse, a pen or a finger.
 
 
-## Get yours
+## Can they draw anything they want?
 
-1. Log in on [signmy.ink](https://signmy.ink)
-2. Paste your line in your profile readme, or in any project
+They can, but nobody sees it until you approve it. When somebody is waiting your wall says so, so you notice it on your own profile. If you hide a signature, that person can't sign your wall again.
+
+
+## How do I get one?
+
+1. Log in on [signmy.ink](https://signmy.ink) and sign your own wall first
+2. Pick a theme, copy your line and paste it in your readme
+3. Send your link to people, and approve the ones who sign
+
+The line looks like this, with your name in it:
 
 ```md
 [![sign my readme](https://sign-my-readme.vercel.app/u/your-name/wall.svg)](https://sign-my-readme.vercel.app/u/your-name)
 ```
 
-No profile readme yet? Make a public repo with the same name as your account and add a `README.md` to it, GitHub shows it on your profile.
+It works in any readme. To have it on your profile you need a public repo with the same name as your account and a `README.md` in it.
 
-Nothing goes up before you approve it. When somebody is waiting your wall says so, so you see it on your own profile. Hiding a signature also stops that person from signing again.
+The address in the line is the same site as signmy.ink, it's the one that stays the same if the domain ever changes.
 
-New signatures take up to 5 minutes to show up, GitHub keeps its own copy of the picture.
 
+## Sign mine
+
+Click it and leave your name.
+
+<a href="https://sign-my-readme.vercel.app/u/nsl-nikos"><img alt="the wall of nsl-nikos" src="https://sign-my-readme.vercel.app/u/nsl-nikos/wall.svg" width="100%"></a>
+
+
+## Good to know
+
+- The login only reads your public profile, it can't touch your repos
+- It saves your GitHub id and name, the drawing and when you signed
+- You can delete your signature where you signed, and your whole wall on your wall page
+- The wall shows the newest 15 signatures and counts the rest
+- New signatures take up to 5 minutes to show up, GitHub keeps its own copy of the picture
+
+<br>
+
+---
+
+<br>
+
+# The technical part
 
 ## Themes
 
-| Chalkboard | Neon |
-|---|---|
-| <img src="assets/chalkboard.svg" alt="the same wall on a chalkboard"> | <img src="assets/neon.svg" alt="the same wall in neon on a brick wall"> |
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="assets/sticky.svg" alt="the wall with sticky notes"><br>
+      <b>Sticky notes</b><br>
+      <code>?theme=sticky</code><br>
+      by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
+    </td>
+    <td width="33%" align="center">
+      <img src="assets/chalkboard.svg" alt="the wall on a chalkboard"><br>
+      <b>Chalkboard</b><br>
+      <code>?theme=chalkboard</code><br>
+      by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
+    </td>
+    <td width="33%" align="center">
+      <img src="assets/neon.svg" alt="the wall in neon on a brick wall"><br>
+      <b>Neon</b><br>
+      <code>?theme=neon</code><br>
+      by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
+    </td>
+  </tr>
+</table>
 
-| Name | `?theme=` | By |
-|---|---|---|
-| Sticky notes | `sticky` | [nsl-nikos](https://github.com/nsl-nikos) |
-| Chalkboard | `chalkboard` | [nsl-nikos](https://github.com/nsl-nikos) |
-| Neon | `neon` | [nsl-nikos](https://github.com/nsl-nikos) |
-
-Pick one on your wall page. Or use two, one for dark mode and one for light:
+The one you pick on your wall page is used everywhere. With `?theme=` after `wall.svg` you can have one for light mode and one for dark mode:
 
 ```html
 <a href="https://sign-my-readme.vercel.app/u/your-name">
@@ -73,21 +115,20 @@ Pick one on your wall page. Or use two, one for dark mode and one for light:
 </a>
 ```
 
-A theme is one file, 20 to 30 lines. [Make one](CONTRIBUTING.md) and your name goes in the table.
+
+## Make your own theme
+
+A theme is one file, 20 to 30 lines with the colors and the background. [How to make one](CONTRIBUTING.md), your name goes under it in the list above.
 
 
-## Good to know
+## Run it yourself
 
-- The login only reads your public profile, it can't touch your repos
-- It saves your GitHub id and name, the drawing and when you signed
-- You can delete your signature where you signed, and your whole wall on your wall page
-- The wall shows the newest 15 signatures and counts the rest
-- If someone has animations turned off on their system, the wall stays still
+It starts with `npm install` and `npm run dev`, no database or keys needed. [How to run it or host your own](docs/hosting.md)
 
 ---
 
 <div align="center">
 
-[Run it or host your own](docs/hosting.md) · [MIT](LICENSE)
+[MIT](LICENSE)
 
 </div>

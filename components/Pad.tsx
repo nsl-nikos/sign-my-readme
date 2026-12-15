@@ -49,25 +49,27 @@ export function Pad({ strokes, onChange, disabled, children }: Props) {
   const empty = strokes.length === 0 && !current;
   return (
     <div className="sheet">
-      <span className="flag" data-peeled={!empty} aria-hidden="true">
-        sign here
-      </span>
-      <svg
-        className="pad"
-        viewBox={`0 0 ${padWidth} ${padHeight}`}
-        role="img"
-        aria-label={empty ? "Empty signature box, draw in it with a mouse, pen or finger" : "Your signature"}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-      >
-        <path className="rule" d="M34 168l16 16m0-16l-16 16M66 184H570" />
-        {strokes.map((stroke, i) => (
-          <path key={i} d={strokePath(stroke)} />
-        ))}
-        {current && <path d={strokePath(smooth(current))} />}
-      </svg>
+      <div className="paper">
+        <svg
+          className="pad"
+          viewBox={`0 0 ${padWidth} ${padHeight}`}
+          role="img"
+          aria-label={empty ? "Empty signature box, draw in it with a mouse, pen or finger" : "Your signature"}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        >
+          <path className="rule" d="M34 168l16 16m0-16l-16 16M66 184H570" />
+          {strokes.map((stroke, i) => (
+            <path key={i} d={strokePath(stroke)} />
+          ))}
+          {current && <path d={strokePath(smooth(current))} />}
+        </svg>
+        <span className="flag" data-peeled={!empty} aria-hidden="true">
+          sign here
+        </span>
+      </div>
       <div className="under">
         <button className="link" disabled={empty || disabled} onClick={() => onChange(strokes.slice(0, -1))}>
           Undo

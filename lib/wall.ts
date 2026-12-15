@@ -31,7 +31,9 @@ const columns = 4;
 const spotWidth = 200;
 const spotHeight = 138;
 const edge = 20;
-const footer = 26;
+const footer = 30;
+// how much bigger the names get on a phone
+const maxBig = 1.7;
 const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 
 // a deleted drawing has no strokes
@@ -88,7 +90,7 @@ export function renderWall({ login, theme, signatures, total = signatures.length
     const lines = fit(signature.strokes, inkBox(spot)).map((stroke, i) => {
       const { from, to } = times.strokes[index][i];
       const name = `s${index}-${i}`;
-      css.push(keyframes(name, times.starts[index], from, to));
+      css.push(keyframes(name, times.starts[index], from, to, strokeLength(stroke) < 1));
       return `<path class="${name}" pathLength="1" d="${strokePath(stroke)}"/>`;
     });
     const ink = lines.join("");
@@ -113,7 +115,7 @@ export function renderWall({ login, theme, signatures, total = signatures.length
 
   if (note) {
     body.push(
-      `<text x="${width / 2}" y="${height - edge - 4}" text-anchor="middle" font-size="14" fill="${theme.label}">${note}</text>`,
+      `<text class="who" style="--big:${maxBig}" x="${width / 2}" y="${height - edge - 4}" text-anchor="middle" font-size="14" fill="${theme.label}">${note}</text>`,
     );
   }
 
@@ -121,7 +123,9 @@ export function renderWall({ login, theme, signatures, total = signatures.length
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escape(title)}" font-family="${font}">` +
     `<title>${escape(title)}</title>` +
-    `<style>.ink{fill:none;stroke-width:${theme.penWidth ?? 3};stroke-linecap:round;stroke-linejoin:round}` +
+    // on a phone the wall is under half its size, the names would be too small to read
+    `<style>.who{transform-box:fill-box;transform-origin:50% 100%}@media(max-width:560px){.who{transform:scale(var(--big))}}` +
+    `.ink{fill:none;stroke-width:${theme.penWidth ?? 3};stroke-linecap:round;stroke-linejoin:round}` +
     // the gap is longer than the line, otherwise the round cap leaves a dot where the line starts
     // :where so this stays weaker than the names in keyframes(), it resets them otherwise
     `@media (prefers-reduced-motion:no-preference){:where(.ink) path{stroke-dasharray:1 2;animation:${times.total}s linear infinite}${css.join("")}}</style>` +
@@ -149,7 +153,7 @@ function turn(spot: Spot, theme: Theme): string {
 }
 
 function label(spot: Spot, text: string, theme: Theme): string {
-  return `<text x="${spot.x + spot.width / 2}" y="${spot.y + spot.height - 13}" text-anchor="middle" font-size="14" fill="${theme.label}">${escape(text)}</text>`;
+  return `<text class="who" style="--big:${maxBig}" x="${spot.x + spot.width / 2}" y="${spot.y + spot.height - 13}" text-anchor="middle" font-size="14" fill="${theme.label}">${escape(text)}</text>`;
 }
 
 // profile picture and name, centered together
@@ -158,12 +162,14 @@ function signer(spot: Spot, { login, avatar }: Signature, theme: Theme): string 
   const gap = 7;
   let name = login;
   while (textWidth(name) > spot.width - 24 - size - gap) name = name.replace(/…$/, "").slice(0, -1) + "…";
-  const x = Math.round(spot.x + (spot.width - size - gap - textWidth(name)) / 2);
+  const width = size + gap + textWidth(name);
+  const x = Math.round(spot.x + (spot.width - width) / 2);
   const y = spot.y + spot.height - 30;
   const picture = avatar
     ? `<image x="${x}" y="${y}" width="${size}" height="${size}" clip-path="url(#round)" href="${escape(avatar)}"/>`
     : `<g clip-path="url(#round)">${identicon(login, x, y, size)}</g>`;
-  return `${picture}<text x="${x + size + gap}" y="${y + 17}" font-size="14" fill="${theme.label}">${escape(name)}</text>`;
+  const big = Math.min(maxBig, (spot.width - 12) / width).toFixed(2);
+  return `<g class="who" style="--big:${big}">${picture}<text x="${x + size + gap}" y="${y + 17}" font-size="14" fill="${theme.label}">${escape(name)}</text></g>`;
 }
 
 // nothing to measure text with in here, close enough to look centered
@@ -202,8 +208,15 @@ function timeline(signatures: Signature[], first = 0) {
   };
 }
 
-function keyframes(name: string, wiped: number, from: number, to: number): string {
+function keyframes(name: string, wiped: number, from: number, to: number, dot: boolean): string {
   const at = (n: number) => `${Number(n.toFixed(3))}%`;
+  // a dot has no length to draw along, so it disappears and comes back when the pen gets there
+  if (dot) {
+    return (
+      `.${name}{animation-name:${name}}` +
+      `@keyframes ${name}{0%,${at(wiped)},${at(to)},100%{opacity:1}${at(wiped + 0.01)},${at(from)}{opacity:0}}`
+    );
+  }
   return (
     `.${name}{animation-name:${name}}` +
     `@keyframes ${name}{0%,${at(wiped)},${at(to)},100%{stroke-dashoffset:0}${at(wiped + 0.01)},${at(from)}{stroke-dashoffset:1.01}}`
