@@ -1,0 +1,32 @@
+{
+  "name": "sign-my-readme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A guestbook for your GitHub readme, signed by hand",
+  "license": "MIT",
+  "author": "Nikos",
+  "type": "module",
+  "scripts": {
+    "themes": "node scripts/themes.mjs",
+    "dev": "npm run themes && next dev",
+    "build": "npm run themes && next build",
+    "start": "next start",
+    "test": "npm run themes && tsc --noEmit && vitest run",
+    "walls": "npm run themes && node scripts/walls.mjs"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
