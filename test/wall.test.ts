@@ -1,0 +1,69 @@
+import { describe, expect, test } from "vitest";
+import demo from "../lib/demo.json";
+import { maxShown, renderWall } from "../lib/wall";
+import { themes } from "../themes";
+
+const many = Array.from({ length: 40 }, (_, i) => ({ login: `person-${i}`, strokes: demo[i % demo.length].strokes }));
+const height = (svg: string) => Number(svg.match(/height="(\d+)"/)![1]);
+
+// every theme goes through these, new ones too
+describe.each(Object.entries(themes))("%s", (id, theme) => {
+  const svg = renderWall({ login: "ana", theme, signatures: demo });
+
+  test("has everything filled in", () => {
+    expect(theme.name).toBeTruthy();
+    expect(theme.by).toMatch(/^[a-z\d][a-z\d-]*$/i);
+    expect(theme.pens.length).toBeGreaterThan(0);
+  });
+
+  test("works inside an img on github", () => {
+    expect(svg).not.toMatch(/<script|<foreignObject|<image|javascript:|\son\w+=/i);
+    // the only link allowed is the svg namespace
+    expect(svg.replace("http://www.w3.org/2000/svg", "")).not.toMatch(/https?:|@import|data:/);
+    expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+  });
+
+  test("tags are closed", () => {
+    const open: string[] = [];
+    for (const [, close, name, self] of svg.matchAll(/<(\/?)([a-z]+)[^>]*?(\/?)>/gi)) {
+      if (close) expect(open.pop()).toBe(name);
+      else if (!self) open.push(name);
+    }
+    expect(open).toEqual([]);
+  });
+
+  test("every url(#id) exists", () => {
+    for (const [, ref] of svg.matchAll(/url\(#([^)]+)\)/g)) expect(svg).toContain(`id="${ref}"`);
+  });
+
+  test("a full wall stays small", () => {
+    expect(renderWall({ login: "ana", theme, signatures: many }).length).toBeLessThan(250_000);
+  });
+
+  test("works with nobody on it", () => {
+    expect(renderWall({ login: "ana", theme, signatures: [] })).toContain("sign here");
+  });
+});
+
+test("shows the newest ones and counts the rest", () => {
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: many, total: 40 });
+  expect(svg).toContain(">person-0<");
+  expect(svg).not.toContain(`>person-${maxShown}<`);
+  expect(svg).toContain(`and ${40 - maxShown} more`);
+});
+
+test("grows by rows of 4, the empty spot included", () => {
+  const at = (n: number) => height(renderWall({ login: "ana", theme: themes.sticky, signatures: many.slice(0, n) }));
+  expect(at(0)).toBe(at(3));
+  expect(at(4)).toBeGreaterThan(at(3));
+});
+
+test("deleted drawings are skipped", () => {
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ login: "gone", strokes: [] }] });
+  expect(svg).not.toContain("gone");
+});
+
+test("names are escaped", () => {
+  const svg = renderWall({ login: "a", theme: themes.sticky, signatures: [{ login: '"><script>', strokes: demo[0].strokes }] });
+  expect(svg).not.toContain("<script>");
+});
