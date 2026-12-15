@@ -13,7 +13,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <div className="intro">
         <h1>A guestbook for your GitHub readme, signed by hand</h1>
         <p>
-          People draw their name, you pick which ones go up, and the picture in your readme updates by itself.
+          Your readme shows a wall of signatures. People click it, draw their name here, and once you approve it they
+          are on the wall.
         </p>
       </div>
       <Try />

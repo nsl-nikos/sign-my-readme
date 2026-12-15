@@ -242,9 +242,26 @@ button:disabled {
 /* walls */
 
 .wall {
+  position: relative;
+}
+
+.wall img {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.wall a {
+  position: absolute;
+  border-radius: 4px;
+}
+
+.wall a:hover {
+  outline: 3px solid var(--ink);
+}
+
+.wall + .note {
+  margin-top: 0.75rem;
 }
 
 .tabs {
@@ -338,6 +355,16 @@ button:disabled {
 .drawing {
   width: 100%;
   height: 6rem;
+}
+
+.person {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.avatar {
+  border-radius: 50%;
 }
 
 .choose {

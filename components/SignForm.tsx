@@ -80,7 +80,7 @@ export function SignForm({ owner, user, signed }: Props) {
         </p>
       )}
       <p className="note">
-        {user ? `Signing as ${user}. ` : "Your GitHub name goes under it. "}
+        {user ? `Signing as ${user}. ` : "Your GitHub name and picture go under it. "}
         {signed ? "The new one replaces your old signature." : `${owner} approves it before anyone sees it.`}
       </p>
     </>

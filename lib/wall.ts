@@ -1,7 +1,14 @@
+import { hash } from "./hash";
+import { identicon } from "./identicon";
 import { fit, strokeLength, strokePath, type Box, type Stroke } from "./strokes";
 import type { Spot, Theme } from "./theme";
 
-export type Signature = { login: string; strokes: Stroke[] };
+export type Signature = {
+  login: string;
+  strokes: Stroke[];
+  // data url of the profile picture, an identicon is drawn without it
+  avatar?: string;
+};
 
 type Wall = {
   login: string;
@@ -23,32 +30,46 @@ const edge = 20;
 const footer = 26;
 const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 
+// a deleted drawing has no strokes
+export const visible = <T extends Signature>(signatures: T[]): T[] =>
+  signatures.filter((s) => s.strokes.length > 0).slice(0, maxShown);
+
+// where everything sits, for this many signatures and the empty spot after them
+export function layout(signatures: number, more = 0) {
+  const count = signatures + 1;
+  const rows = Math.ceil(count / columns);
+  return {
+    width: wallWidth,
+    height: edge * 2 + rows * spotHeight + (more > 0 ? footer : 0),
+    spot(index: number): Box {
+      const row = Math.floor(index / columns);
+      const inRow = row === rows - 1 ? count - row * columns : columns;
+      const left = (wallWidth - inRow * spotWidth) / 2;
+      return {
+        x: left + (index % columns) * spotWidth + 8,
+        y: edge + row * spotHeight + 6,
+        width: spotWidth - 16,
+        height: spotHeight - 12,
+      };
+    },
+  };
+}
+
 // github shows this inside an <img>, so no scripts, no outside fonts or images, only css animations
 export function renderWall({ login, theme, signatures, total = signatures.length }: Wall): string {
-  // a removed drawing has no strokes
-  const shown = signatures.filter((s) => s.strokes.length > 0).slice(0, maxShown);
+  const shown = visible(signatures);
   const more = total - shown.length;
-  const count = shown.length + 1;
-  const rows = Math.ceil(count / columns);
-  const width = wallWidth;
-  const height = edge * 2 + rows * spotHeight + (more > 0 ? footer : 0);
-
-  const spotAt = (index: number, seed: string): Spot => {
-    const row = Math.floor(index / columns);
-    const inRow = row === rows - 1 ? count - row * columns : columns;
-    const left = (width - inRow * spotWidth) / 2;
-    return {
-      x: left + (index % columns) * spotWidth + 8,
-      y: edge + row * spotHeight + 6,
-      width: spotWidth - 16,
-      height: spotHeight - 12,
-      index,
-      random: (n) => hash(`${seed}/${n}`),
-    };
-  };
+  const { width, height, spot: place } = layout(shown.length, more);
+  const spotAt = (index: number, seed: string): Spot => ({
+    ...place(index),
+    index,
+    random: (n) => hash(`${seed}/${n}`),
+  });
 
   const times = timeline(shown);
   const css: string[] = [];
+  // apart from the ink, so the texture of a theme doesnt cover the pictures
+  const names: string[] = [];
   const body = shown.map((signature, index) => {
     const spot = spotAt(index, signature.login);
     const pen = theme.pens[Math.floor(spot.random(0) * theme.pens.length)];
@@ -63,12 +84,8 @@ export function renderWall({ login, theme, signatures, total = signatures.length
     const glow = (theme.glow ?? [])
       .map(({ width, opacity }) => `<g stroke-width="${width}" opacity="${opacity}">${ink}</g>`)
       .join("");
-    return (
-      `<g${turn(spot, theme)}>${theme.spot?.(spot) ?? ""}` +
-      `<g class="ink" stroke="${pen}">${glow}${ink}</g>` +
-      label(spot, signature.login, theme) +
-      `</g>`
-    );
+    names.push(`<g${turn(spot, theme)}>${signer(spot, signature, theme)}</g>`);
+    return `<g${turn(spot, theme)}>${theme.spot?.(spot) ?? ""}<g class="ink" stroke="${pen}">${glow}${ink}</g></g>`;
   });
 
   const empty = spotAt(shown.length, `${login}/empty`);
@@ -96,10 +113,11 @@ export function renderWall({ login, theme, signatures, total = signatures.length
     // the gap is longer than the line, otherwise the round cap leaves a dot where the line starts
     // :where so this stays weaker than the names in keyframes(), it resets them otherwise
     `@media (prefers-reduced-motion:no-preference){:where(.ink) path{stroke-dasharray:1 2;animation:${times.total}s linear infinite}${css.join("")}}</style>` +
-    (theme.defs ? `<defs>${theme.defs}</defs>` : "") +
+    `<defs><clipPath id="round" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath>${theme.defs ?? ""}</defs>` +
     theme.back(width, height) +
     body.join("") +
     (theme.front?.(width, height) ?? "") +
+    names.join("") +
     `</svg>`
   );
 }
@@ -107,9 +125,9 @@ export function renderWall({ login, theme, signatures, total = signatures.length
 // the part of a spot the ink goes in, the name sits under it
 const inkBox = (spot: Spot): Box => ({
   x: spot.x + 16,
-  y: spot.y + 14,
+  y: spot.y + 15,
   width: spot.width - 32,
-  height: spot.height - 50,
+  height: spot.height - 59,
 });
 
 function turn(spot: Spot, theme: Theme): string {
@@ -119,9 +137,26 @@ function turn(spot: Spot, theme: Theme): string {
 }
 
 function label(spot: Spot, text: string, theme: Theme): string {
-  const short = text.length > 22 ? text.slice(0, 21) + "…" : text;
-  return `<text x="${spot.x + spot.width / 2}" y="${spot.y + spot.height - 13}" text-anchor="middle" font-size="14" fill="${theme.label}">${escape(short)}</text>`;
+  return `<text x="${spot.x + spot.width / 2}" y="${spot.y + spot.height - 13}" text-anchor="middle" font-size="14" fill="${theme.label}">${escape(text)}</text>`;
 }
+
+// profile picture and name, centered together
+function signer(spot: Spot, { login, avatar }: Signature, theme: Theme): string {
+  const size = 24;
+  const gap = 7;
+  let name = login;
+  while (textWidth(name) > spot.width - 24 - size - gap) name = name.replace(/…$/, "").slice(0, -1) + "…";
+  const x = Math.round(spot.x + (spot.width - size - gap - textWidth(name)) / 2);
+  const y = spot.y + spot.height - 30;
+  const picture = avatar
+    ? `<image x="${x}" y="${y}" width="${size}" height="${size}" clip-path="url(#round)" href="${escape(avatar)}"/>`
+    : `<g clip-path="url(#round)">${identicon(login, x, y, size)}</g>`;
+  return `${picture}<text x="${x + size + gap}" y="${y + 17}" font-size="14" fill="${theme.label}">${escape(name)}</text>`;
+}
+
+// nothing to measure text with in here, close enough to look centered
+const textWidth = (text: string) =>
+  [...text].reduce((sum, c) => sum + (/[fijlrt1-]/.test(c) ? 4.6 : /[mwMW]/.test(c) ? 11.8 : /[A-Z]/.test(c) ? 9 : 7.7), 0);
 
 // the wall is always full. one signature at a time is wiped and signed again, then the next one
 function timeline(signatures: Signature[]) {
@@ -161,16 +196,6 @@ function keyframes(name: string, wiped: number, from: number, to: number): strin
     `.${name}{animation-name:${name}}` +
     `@keyframes ${name}{0%,${at(wiped)},${at(to)},100%{stroke-dashoffset:0}${at(wiped + 0.01)},${at(from)}{stroke-dashoffset:1.01}}`
   );
-}
-
-// fnv-1a, 0 to 1
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822507);
-  h ^= h >>> 13;
-  return (h >>> 0) / 4294967296;
 }
 
 const escape = (text: string) =>

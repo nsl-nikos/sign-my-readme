@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { deleteWall, setStatus, setTheme } from "@/app/actions";
+import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
 import { Wall } from "@/components/Wall";
+import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { snippet } from "@/lib/site";
 import { store, type Entry, type Status } from "@/lib/store";
@@ -24,6 +26,8 @@ export default async function MyWall() {
     store().entries(user.id, "hidden", most),
     store().count(user.id, "shown"),
   ]);
+
+  const onWall = await withAvatars(shown.slice(0, maxShown));
 
   return (
     <>
@@ -53,8 +57,9 @@ export default async function MyWall() {
         <Wall
           login={wall.login}
           theme={themes[wall.theme] ?? themes.sticky}
-          signatures={shown.slice(0, maxShown)}
+          signatures={onWall}
           total={total}
+          links
         />
       </section>
 
@@ -98,7 +103,10 @@ function List({ entries, actions }: { entries: Entry[]; actions: Status[] }) {
       {entries.map((entry) => (
         <li key={entry.signerId}>
           <Drawing entry={entry} />
-          <a href={`https://github.com/${entry.login}`}>@{entry.login}</a>
+          <a className="person" href={`https://github.com/${entry.login}`}>
+            <Avatar id={entry.signerId} login={entry.login} />
+            {entry.login}
+          </a>
           <div className="choose">
             {actions.map((status) => (
               <form key={status} action={setStatus.bind(null, entry.signerId, status)}>

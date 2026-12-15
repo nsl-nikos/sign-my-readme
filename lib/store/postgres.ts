@@ -16,6 +16,10 @@ const toEntry = (row: EntryRow): Entry => ({
 });
 
 export function postgresStore(url: string, options: postgres.Options<{}> = {}): Store & { close(): Promise<void> } {
+  // encrypted unless its on this machine or the url says something else with ?sslmode=
+  const { hostname, searchParams } = new URL(url);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+  if (!local && !searchParams.has("sslmode")) options = { ssl: "require", ...options };
   // prepare off because the supabase pooler doesnt keep prepared statements
   const sql = postgres(url, { prepare: false, max: 3, ...options });
 

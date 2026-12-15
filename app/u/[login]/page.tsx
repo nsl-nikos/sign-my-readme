@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SignForm } from "@/components/SignForm";
 import { Wall } from "@/components/Wall";
+import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { isLogin } from "@/lib/site";
 import { store } from "@/lib/store";
@@ -22,7 +23,7 @@ export default async function SignPage({ params }: Props) {
 
   const user = await currentUser();
   const [signatures, total, mine] = await Promise.all([
-    store().entries(wall.ownerId, "shown", maxShown),
+    store().entries(wall.ownerId, "shown", maxShown).then(withAvatars),
     store().count(wall.ownerId, "shown"),
     user ? store().entry(wall.ownerId, user.id) : null,
   ]);
@@ -34,7 +35,14 @@ export default async function SignPage({ params }: Props) {
       </div>
       <SignForm owner={wall.login} user={user?.login ?? null} signed={mine?.status ?? null} />
       <section className="preview">
-        <Wall login={wall.login} theme={themes[wall.theme] ?? themes.sticky} signatures={signatures} total={total} />
+        <Wall
+          login={wall.login}
+          theme={themes[wall.theme] ?? themes.sticky}
+          signatures={signatures}
+          total={total}
+          links
+        />
+        {signatures.length > 0 && <p className="note">Click a signature to see who it is on GitHub.</p>}
       </section>
     </>
   );

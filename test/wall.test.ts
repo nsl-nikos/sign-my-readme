@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import demo from "../lib/demo.json";
-import { maxShown, renderWall } from "../lib/wall";
+import { layout, maxShown, renderWall } from "../lib/wall";
 import { themes } from "../themes";
 
 const many = Array.from({ length: 40 }, (_, i) => ({ login: `person-${i}`, strokes: demo[i % demo.length].strokes }));
@@ -61,6 +61,34 @@ test("grows by rows of 4, the empty spot included", () => {
 test("deleted drawings are skipped", () => {
   const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ login: "gone", strokes: [] }] });
   expect(svg).not.toContain("gone");
+});
+
+test("profile pictures go inside the svg, without one its an identicon", () => {
+  const avatar = "data:image/png;base64,iVBORw0KGgo=";
+  const [first, second] = demo;
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ ...first, avatar }, second] });
+  expect(svg.match(/<image /g)).toHaveLength(1);
+  expect(svg).toContain(`href="${avatar}"`);
+  expect(svg.match(/<g clip-path/g)).toHaveLength(1);
+});
+
+test("long names are cut", () => {
+  const login = "a".repeat(39);
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ login, strokes: demo[0].strokes }] });
+  expect(svg).toMatch(/>a{10,20}…</);
+});
+
+test("the spots for the links dont overlap and stay on the wall", () => {
+  for (const n of [1, 3, 4, 15]) {
+    const { width, height, spot } = layout(n);
+    const boxes = Array.from({ length: n + 1 }, (_, i) => spot(i));
+    boxes.forEach((a, i) => {
+      expect(a.x >= 0 && a.x + a.width <= width && a.y >= 0 && a.y + a.height <= height).toBe(true);
+      for (const b of boxes.slice(i + 1)) {
+        expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true);
+      }
+    });
+  }
 });
 
 test("names are escaped", () => {
