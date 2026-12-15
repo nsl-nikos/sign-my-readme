@@ -1,4 +1,4 @@
-/* carbon copy paper and pen ink, the only loud thing is the red pen */
+/* carbon copy paper and pen ink, nothing else is loud */
 :root {
   --copy: #f9d7de;
   --copy-dark: #efb9c5;
@@ -6,6 +6,7 @@
   --ink: #1f2c8f;
   --ink-soft: #4d58a6;
   --rule: #b3bdec;
+  --hint: #8c97d8;
   --marker: #ffd83d;
   --stamp: #b3202c;
 }
@@ -254,9 +255,9 @@ button:disabled {
   margin-left: auto;
 }
 
-/* a note from another pen, gone with the first line */
+/* only a hint, it goes away with the first line */
 .hint {
-  transform: translate(330px, 18px) scale(1.3);
+  transform: translate(446px, 78px) scale(0.68);
   transition: opacity 0.2s;
 }
 
@@ -266,8 +267,8 @@ button:disabled {
 
 .pad .hint path {
   vector-effect: none;
-  stroke: var(--stamp);
-  stroke-width: 2.2;
+  stroke: var(--hint);
+  stroke-width: 2.4;
 }
 
 /* paper with something already written on it: loading, wrong address, errors */
@@ -495,6 +496,10 @@ details p {
 }
 
 @media (max-width: 34rem) {
+  .hint {
+    transform: translate(390px, 52px) scale(1);
+  }
+
   .under .end {
     margin-left: 0;
     width: 100%;

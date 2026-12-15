@@ -32,14 +32,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
             sign-my-readme
           </Link>
           <nav>
+            {user && <Link href="/me">Your wall</Link>}
             <a href={repo}>GitHub</a>
             {user ? (
-              <>
-                <Link href="/me">Your wall</Link>
-                <form action={leave}>
-                  <button className="link">Log out</button>
-                </form>
-              </>
+              <form action={leave}>
+                <button className="link">Log out</button>
+              </form>
             ) : (
               <a href="/api/login?next=/me">Log in</a>
             )}

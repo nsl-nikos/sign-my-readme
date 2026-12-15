@@ -7,7 +7,7 @@ import { Loading } from "@/components/Written";
 import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { isLogin } from "@/lib/site";
-import { store, type Wall as WallInfo } from "@/lib/store";
+import { store, type User, type Wall as WallInfo } from "@/lib/store";
 import { maxShown } from "@/lib/wall";
 import { themes } from "@/themes";
 
@@ -24,20 +24,26 @@ export default async function SignPage({ params }: Props) {
   // outside of the Suspense, a page that already started cant be a 404 anymore
   if (!wall) notFound();
 
+  const user = await currentUser();
   return (
     <>
       <div className="intro">
         <h1>Sign the wall of {wall.login}</h1>
       </div>
-      <Suspense fallback={<Loading />}>
-        <Sign wall={wall} />
-      </Suspense>
+      {/* logged out its always the pad, so an empty paper can stand in for it. logged in it can be something else,
+          and switching from one to the other looks broken */}
+      {user ? (
+        <Sign wall={wall} user={user} />
+      ) : (
+        <Suspense fallback={<Loading />}>
+          <Sign wall={wall} user={null} />
+        </Suspense>
+      )}
     </>
   );
 }
 
-async function Sign({ wall }: { wall: WallInfo }) {
-  const user = await currentUser();
+async function Sign({ wall, user }: { wall: WallInfo; user: User | null }) {
   const own = user?.id === wall.ownerId;
   const [signatures, total, waiting, mine] = await Promise.all([
     store().entries(wall.ownerId, "shown", maxShown).then(withAvatars),

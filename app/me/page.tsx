@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Suspense } from "react";
 import { deleteWall, setStatus, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
 import { Mine } from "@/components/Mine";
 import { Wall } from "@/components/Wall";
-import { Loading } from "@/components/Written";
 import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
 import { site, snippet } from "@/lib/site";
-import { store, type Entry, type Status, type User } from "@/lib/store";
+import { store, type Entry, type Status } from "@/lib/store";
 import { bounds, strokePath } from "@/lib/strokes";
 import { maxShown } from "@/lib/wall";
 import { themes } from "@/themes";
@@ -22,19 +20,6 @@ const most = 60;
 export default async function MyWall() {
   const user = await currentUser();
   if (!user) redirect("/api/login?next=/me");
-  return (
-    <>
-      <div className="intro">
-        <h1>Your wall</h1>
-      </div>
-      <Suspense fallback={<Loading />}>
-        <Everything user={user} />
-      </Suspense>
-    </>
-  );
-}
-
-async function Everything({ user }: { user: User }) {
   const wall = await store().openWall(user);
   const [waiting, shown, hidden, total, mine] = await Promise.all([
     store().entries(user.id, "waiting", most),
@@ -49,6 +34,9 @@ async function Everything({ user }: { user: User }) {
 
   return (
     <>
+      <div className="intro">
+        <h1>Your wall</h1>
+      </div>
       {first && (
         <p className="lead">Sign it yourself first, nobody likes to be the first one. Then put it in your readme.</p>
       )}
