@@ -80,6 +80,14 @@ test("grows by rows of 4, the empty spot included", () => {
   expect(at(4)).toBeGreaterThan(at(3));
 });
 
+test("the empty spot can be turned off, but not on a wall with nobody on it", () => {
+  const wall = { login: "ana", theme: themes.sticky, signHere: false };
+  expect(renderWall({ ...wall, signatures: demo })).not.toContain("sign here");
+  expect(renderWall({ ...wall, signatures: [] })).toContain("sign here");
+  // 4 fit in one row without it
+  expect(height(renderWall({ ...wall, signatures: many.slice(0, 4) }))).toBe(height(renderWall({ ...wall, signatures: [] })));
+});
+
 test("deleted drawings are skipped", () => {
   const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ login: "gone", strokes: [] }] });
   expect(svg).not.toContain("gone");

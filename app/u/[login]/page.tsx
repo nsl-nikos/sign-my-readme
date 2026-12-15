@@ -67,6 +67,7 @@ async function Sign({ wall, user }: { wall: WallInfo; user: User | null }) {
           signatures={signatures}
           total={total}
           waiting={waiting}
+          signHere={wall.signHere}
           links
         />
         {signatures.length > 0 && <p className="note">Click a signature to see who it is on GitHub.</p>}

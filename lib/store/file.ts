@@ -3,7 +3,8 @@ import path from "node:path";
 import type { Entry, Store, Wall } from "./types";
 
 type Data = {
-  walls: Wall[];
+  // signHere came later, older files dont have it
+  walls: (Omit<Wall, "signHere"> & { signHere?: boolean })[];
   signatures: (Omit<Entry, "signedAt"> & { ownerId: number; signedAt: string })[];
 };
 
@@ -31,6 +32,7 @@ export function fileStore(folder: string, first: Data = { walls: [], signatures:
   }
   const read = <T>(get: (data: Data) => T) => use(get, false);
 
+  const toWall = (wall: Data["walls"][number]): Wall => ({ ...wall, signHere: wall.signHere ?? true });
   const toEntry = ({ signerId, login, strokes, status, signedAt }: Data["signatures"][number]): Entry => ({
     signerId,
     login,
@@ -55,12 +57,20 @@ export function fileStore(folder: string, first: Data = { walls: [], signatures:
         let wall = data.walls.find((w) => w.ownerId === id);
         if (!wall) data.walls.push((wall = { ownerId: id, login, theme: "sticky" }));
         wall.login = login;
-        return { ...wall };
+        return toWall(wall);
       }),
-    wall: (login) => read((data) => data.walls.find((w) => w.login && same(w.login, login)) ?? null),
+    wall: (login) =>
+      read((data) => {
+        const found = data.walls.find((w) => w.login && same(w.login, login));
+        return found ? toWall(found) : null;
+      }),
     setTheme: (ownerId, theme) =>
       use((data) => {
         for (const wall of data.walls) if (wall.ownerId === ownerId) wall.theme = theme;
+      }),
+    setSignHere: (ownerId, on) =>
+      use((data) => {
+        for (const wall of data.walls) if (wall.ownerId === ownerId) wall.signHere = on;
       }),
     deleteWall: (ownerId) =>
       use((data) => {

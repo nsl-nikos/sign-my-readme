@@ -11,6 +11,7 @@ export function Wall({ links, ...wall }: Props) {
   const { width, height, spot } = layout(
     signatures.length,
     footnote(signatures.length, wall.total, wall.waiting),
+    wall.signHere,
   );
   const percent = (part: number, of: number) => `${(part / of) * 100}%`;
   return (

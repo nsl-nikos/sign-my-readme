@@ -1,4 +1,5 @@
 -- run this once on your database (supabase: sql editor, paste, run)
+-- its fine to run it again after an update, it only adds what is missing
 
 create table if not exists walls (
   owner_id bigint primary key,        -- github user id
@@ -6,6 +7,9 @@ create table if not exists walls (
   theme text not null default 'sticky',
   created_at timestamptz not null default now()
 );
+
+-- the free "sign here" spot at the end of the wall
+alter table walls add column if not exists sign_here boolean not null default true;
 
 create unique index if not exists walls_login on walls (lower(login));
 

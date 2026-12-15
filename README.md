@@ -101,7 +101,7 @@ These are the themes available:
   </tr>
 </table>
 
-You pick one on your wall page. To use another one in a single readme, put `?theme=sticky`, `?theme=chalkboard` or `?theme=neon` after `wall.svg`. That way you can also have one for light mode and one for dark mode:
+You pick one on your wall page, where you can also turn off the free "sign here" spot. To use another one in a single readme, put `?theme=sticky`, `?theme=chalkboard` or `?theme=neon` after `wall.svg`. That way you can also have one for light mode and one for dark mode:
 
 ```html
 <a href="https://sign-my-readme.vercel.app/u/your-name">

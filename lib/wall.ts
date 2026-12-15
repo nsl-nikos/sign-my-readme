@@ -1,4 +1,3 @@
-import { signHere } from "./hand";
 import { hash } from "./hash";
 import { identicon } from "./identicon";
 import { fit, strokeLength, strokePath, type Box, type Stroke } from "./strokes";
@@ -22,6 +21,8 @@ type Wall = {
   waiting?: number;
   // which one is signed again first
   first?: number;
+  // the free spot at the end, its always there when nobody signed yet
+  signHere?: boolean;
 };
 
 export const wallWidth = 840;
@@ -50,10 +51,12 @@ export function footnote(shown: number, total = shown, waiting = 0): string {
 }
 
 // where everything sits, for this many signatures and the empty spot after them
-export function layout(signatures: number, note = "") {
-  const count = signatures + 1;
+export function layout(signatures: number, note = "", signHere = true) {
+  const empty = signHere || signatures === 0;
+  const count = signatures + (empty ? 1 : 0);
   const rows = Math.ceil(count / columns);
   return {
+    empty,
     width: wallWidth,
     height: edge * 2 + rows * spotHeight + (note ? footer : 0),
     spot(index: number): Box {
@@ -71,10 +74,10 @@ export function layout(signatures: number, note = "") {
 }
 
 // github shows this inside an <img>, so no scripts, no outside fonts or images, only css animations
-export function renderWall({ login, theme, signatures, total = signatures.length, waiting, first }: Wall): string {
+export function renderWall({ login, theme, signatures, total = signatures.length, waiting, first, signHere }: Wall): string {
   const shown = visible(signatures);
   const note = footnote(shown.length, total, waiting);
-  const { width, height, spot: place } = layout(shown.length, note);
+  const { width, height, spot: place, empty: hasEmpty } = layout(shown.length, note, signHere);
   const spotAt = (index: number, seed: string): Spot => ({
     ...place(index),
     index,
@@ -103,15 +106,18 @@ export function renderWall({ login, theme, signatures, total = signatures.length
     return `<g${turn(spot, theme)}>${theme.spot?.(spot) ?? ""}<g class="ink" stroke="${pen}">${glow}${ink}</g></g>`;
   });
 
-  // the free spot, in the color of the names and without a glow so it stays behind the signatures
-  const free = spotAt(shown.length, `${login}/empty`);
-  const size = 0.72;
-  body.push(
-    `<g${turn(free, theme)}>${theme.spot?.(free) ?? ""}` +
-      `<g aria-label="sign here" fill="none" stroke="${theme.label}" stroke-opacity=".8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ` +
-      `transform="translate(${free.x + free.width / 2 - 91 * size} ${free.y + free.height / 2 - 33 * size}) scale(${size})">` +
-      `<path class="who" style="--big:1.25" d="${signHere.join("")}"/></g></g>`,
-  );
+  if (hasEmpty) {
+    const empty = spotAt(shown.length, `${login}/empty`);
+    const line = empty.y + empty.height * 0.6;
+    body.push(
+      `<g${turn(empty, theme)}>${theme.spot?.(empty) ?? ""}` +
+        `<g fill="none" stroke="${theme.label}" stroke-width="2" stroke-linecap="round">` +
+        `<path d="M${empty.x + 24} ${line - 14}l10 10m0-10l-10 10"/>` +
+        `<path stroke-opacity=".6" d="M${empty.x + 44} ${line}H${empty.x + empty.width - 22}"/></g>` +
+        label(empty, "sign here", theme) +
+        `</g>`,
+    );
+  }
 
   if (note) {
     body.push(
@@ -151,6 +157,10 @@ function turn(spot: Spot, theme: Theme): string {
   if (!theme.tilt) return "";
   const angle = ((spot.random(1) * 2 - 1) * theme.tilt).toFixed(1);
   return ` transform="rotate(${angle} ${spot.x + spot.width / 2} ${spot.y + spot.height / 2})"`;
+}
+
+function label(spot: Spot, text: string, theme: Theme): string {
+  return `<text class="who" style="--big:${maxBig}" x="${spot.x + spot.width / 2}" y="${spot.y + spot.height - 13}" text-anchor="middle" font-size="14" fill="${theme.label}">${escape(text)}</text>`;
 }
 
 // profile picture and name, centered together

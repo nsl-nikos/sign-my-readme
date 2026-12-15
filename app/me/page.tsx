@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { deleteWall, setStatus, setTheme } from "@/app/actions";
+import { deleteWall, setSignHere, setStatus, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
 import { Mine } from "@/components/Mine";
@@ -63,6 +63,7 @@ export default async function MyWall() {
           signatures={onWall}
           total={total}
           waiting={waiting.length}
+          signHere={wall.signHere}
           links
         />
         <div className="tabs" role="group" aria-label="Theme">
@@ -74,6 +75,14 @@ export default async function MyWall() {
             </form>
           ))}
         </div>
+        {/* with nobody on the wall the spot is all there is, so it stays */}
+        {total > 0 && (
+          <form action={setSignHere.bind(null, !wall.signHere)}>
+            <button className="switch" role="switch" aria-checked={wall.signHere}>
+              Show the &quot;sign here&quot; spot to visitors
+            </button>
+          </form>
+        )}
         <p className="note">
           This is how it looks in your readme. People sign it on <a href={`/u/${wall.login}`}>{`${new URL(site).host}/u/${wall.login}`}</a>, you can send that
           link to anyone.

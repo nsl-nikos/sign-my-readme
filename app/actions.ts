@@ -55,6 +55,13 @@ export async function setTheme(theme: string) {
   revalidatePath("/me");
 }
 
+export async function setSignHere(on: boolean) {
+  const user = await currentUser();
+  if (!user || typeof on !== "boolean") return;
+  await store().setSignHere(user.id, on);
+  revalidatePath("/me");
+}
+
 export async function deleteWall() {
   const user = await currentUser();
   if (user) await store().deleteWall(user.id);

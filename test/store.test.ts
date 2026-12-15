@@ -46,6 +46,22 @@ test("a broken address doesnt put the password in the logs", () => {
   expect(inspect(error)).not.toContain("hunter2");
 });
 
+// an update can go live before the schema runs again
+test("walls still open on a database without the sign_here column", async () => {
+  const db = await PGlite.create();
+  await db.exec(await readFile("db/schema.sql", "utf8"));
+  await db.exec("alter table walls drop column sign_here");
+  const server = new PGLiteSocketServer({ db, port: 0 });
+  await server.start();
+  const store = postgresStore(`postgres://postgres@${server.getServerConn()}/postgres`, { max: 1 });
+  expect((await store.openWall({ id: 1, login: "ana" })).signHere).toBe(true);
+  expect((await store.wall("ana"))?.signHere).toBe(true);
+  await store.close();
+  await server.stop();
+  await db.close();
+  // starting a database of its own takes a while
+}, 30_000);
+
 describe.each(Object.keys(kinds))("%s store", (kind) => {
   let store: Store;
   let stop: () => Promise<unknown>;
@@ -57,9 +73,17 @@ describe.each(Object.keys(kinds))("%s store", (kind) => {
   const bo = { id: 3_000_000_000, login: "bo" };
 
   test("opening a wall twice keeps it", async () => {
-    expect(await store.openWall(ana)).toEqual({ ownerId: 1, login: "Ana", theme: "sticky" });
+    expect(await store.openWall(ana)).toEqual({ ownerId: 1, login: "Ana", theme: "sticky", signHere: true });
     await store.setTheme(1, "neon");
     expect((await store.openWall(ana)).theme).toBe("neon");
+  });
+
+  test("the sign here spot can be turned off and on", async () => {
+    await store.setSignHere(1, false);
+    expect((await store.wall("ana"))?.signHere).toBe(false);
+    expect((await store.openWall(ana)).signHere).toBe(false);
+    await store.setSignHere(1, true);
+    expect((await store.wall("ana"))?.signHere).toBe(true);
   });
 
   test("names work in any case", async () => {

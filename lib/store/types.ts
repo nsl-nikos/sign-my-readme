@@ -2,7 +2,8 @@ import type { Stroke } from "../strokes";
 
 // ids are github user ids, names can change
 export type User = { id: number; login: string };
-export type Wall = { ownerId: number; login: string; theme: string };
+// signHere: the free spot at the end of the wall, the owner can turn it off
+export type Wall = { ownerId: number; login: string; theme: string; signHere: boolean };
 export type Status = "waiting" | "shown" | "hidden";
 export type Entry = { signerId: number; login: string; strokes: Stroke[]; status: Status; signedAt: Date };
 
@@ -13,6 +14,7 @@ export interface Store {
   openWall(user: User): Promise<Wall>;
   wall(login: string): Promise<Wall | null>;
   setTheme(ownerId: number, theme: string): Promise<void>;
+  setSignHere(ownerId: number, on: boolean): Promise<void>;
   /** deletes the signatures on it too */
   deleteWall(ownerId: number): Promise<void>;
   /** newest first */

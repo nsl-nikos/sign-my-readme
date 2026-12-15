@@ -2,11 +2,17 @@ import postgres from "postgres";
 import type { Stroke } from "../strokes";
 import type { Entry, Status, Store, Wall } from "./types";
 
-type WallRow = { owner_id: string; login: string; theme: string };
+// sign_here came later, a database that didnt run the schema again doesnt have it
+type WallRow = { owner_id: string; login: string; theme: string; sign_here?: boolean };
 type EntryRow = { signer_id: string; signer_login: string; strokes: Stroke[]; status: Status; signed_at: Date };
 
 // bigint comes back as text
-const toWall = (row: WallRow): Wall => ({ ownerId: Number(row.owner_id), login: row.login, theme: row.theme });
+const toWall = (row: WallRow): Wall => ({
+  ownerId: Number(row.owner_id),
+  login: row.login,
+  theme: row.theme,
+  signHere: row.sign_here ?? true,
+});
 const toEntry = (row: EntryRow): Entry => ({
   signerId: Number(row.signer_id),
   login: row.signer_login,
@@ -53,15 +59,18 @@ export function postgresStore(address: string, options: postgres.Options<{}> = {
       const [row] = await sql<WallRow[]>`
         insert into walls (owner_id, login) values (${id}, ${login})
         on conflict (owner_id) do update set login = excluded.login
-        returning owner_id, login, theme`;
+        returning *`;
       return toWall(row);
     },
     async wall(login) {
-      const [row] = await sql<WallRow[]>`select owner_id, login, theme from walls where lower(login) = lower(${login})`;
+      const [row] = await sql<WallRow[]>`select * from walls where lower(login) = lower(${login})`;
       return row ? toWall(row) : null;
     },
     async setTheme(ownerId, theme) {
       await sql`update walls set theme = ${theme} where owner_id = ${ownerId}`;
+    },
+    async setSignHere(ownerId, on) {
+      await sql`update walls set sign_here = ${on} where owner_id = ${ownerId}`;
     },
     async deleteWall(ownerId) {
       await sql`delete from walls where owner_id = ${ownerId}`;

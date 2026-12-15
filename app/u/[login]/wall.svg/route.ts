@@ -19,7 +19,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const asked = request.nextUrl.searchParams.get("theme") ?? "";
   const id = Object.hasOwn(themes, asked) ? asked : wall.theme;
 
-  const svg = renderWall({ login: wall.login, theme: themes[id] ?? themes.sticky, signatures, total, waiting });
+  const { signHere } = wall;
+  const svg = renderWall({ login: wall.login, theme: themes[id] ?? themes.sticky, signatures, total, waiting, signHere });
   return new Response(svg, {
     headers: {
       "content-type": "image/svg+xml; charset=utf-8",

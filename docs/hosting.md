@@ -13,7 +13,7 @@ No database and no GitHub keys needed. Logging in asks for a name, `demo` alread
 
 Works on Vercel or anywhere Next.js runs.
 
-1. Run [`db/schema.sql`](../db/schema.sql) on a Postgres database. On Supabase that's the SQL editor, and the url you need is the transaction pooler one
+1. Run [`db/schema.sql`](../db/schema.sql) on a Postgres database. On Supabase that's the SQL editor, and the url you need is the transaction pooler one. Run it again after an update, it only adds what is missing
 2. Make a GitHub [OAuth app](https://github.com/settings/developers) with `https://your-site/api/login/callback` as the callback url
 3. Fill in the values from [`.env.example`](../.env.example)
 
