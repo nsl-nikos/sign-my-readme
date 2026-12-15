@@ -1,0 +1,47 @@
+import type { Metadata, Viewport } from "next";
+import { Archivo } from "next/font/google";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { currentUser } from "@/lib/session";
+import { repo, site } from "@/lib/site";
+import { leave } from "./actions";
+import "./globals.css";
+
+const archivo = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--archivo" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site),
+  title: { default: "sign-my-readme", template: "%s, sign-my-readme" },
+  description: "A guestbook for your GitHub readme, signed by hand.",
+};
+
+export const viewport: Viewport = { themeColor: "#f9d7de" };
+
+export default async function Layout({ children }: { children: ReactNode }) {
+  const user = await currentUser();
+  return (
+    <html lang="en" className={archivo.variable}>
+      <body>
+        <header className="top">
+          <Link href="/" className="logo">
+            sign-my-readme
+          </Link>
+          <nav>
+            <a href={repo}>GitHub</a>
+            {user ? (
+              <>
+                <Link href="/me">Your wall</Link>
+                <form action={leave}>
+                  <button className="link">Log out</button>
+                </form>
+              </>
+            ) : (
+              <a href="/api/login?next=/me">Log in</a>
+            )}
+          </nav>
+        </header>
+        <main>{children}</main>
+      </body>
+    </html>
+  );
+}

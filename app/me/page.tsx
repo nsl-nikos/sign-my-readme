@@ -1,0 +1,132 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { deleteWall, setStatus, setTheme } from "@/app/actions";
+import { Copy } from "@/components/Copy";
+import { Wall } from "@/components/Wall";
+import { currentUser } from "@/lib/session";
+import { snippet } from "@/lib/site";
+import { store, type Entry, type Status } from "@/lib/store";
+import { bounds, strokePath } from "@/lib/strokes";
+import { maxShown } from "@/lib/wall";
+import { themes } from "@/themes";
+
+export const metadata: Metadata = { title: "Your wall" };
+
+const most = 60;
+
+export default async function MyWall() {
+  const user = await currentUser();
+  if (!user) redirect("/api/login?next=/me");
+  const wall = await store().openWall(user);
+  const [waiting, shown, hidden, total] = await Promise.all([
+    store().entries(user.id, "waiting", most),
+    store().entries(user.id, "shown", most),
+    store().entries(user.id, "hidden", most),
+    store().count(user.id, "shown"),
+  ]);
+
+  return (
+    <>
+      <div className="intro">
+        <h1>Your wall</h1>
+      </div>
+
+      <section>
+        <h2>{waiting.length ? `${waiting.length} waiting for you` : "Nobody is waiting"}</h2>
+        {waiting.length ? (
+          <List entries={waiting} actions={["shown", "hidden"]} />
+        ) : (
+          <p>New signatures land here first. Hiding one also stops that person from signing again.</p>
+        )}
+      </section>
+
+      <section className="preview">
+        <div className="tabs" role="group" aria-label="Theme">
+          {Object.entries(themes).map(([id, { name, by }]) => (
+            <form key={id} action={setTheme.bind(null, id)}>
+              <button aria-pressed={id === wall.theme} title={`by ${by}`}>
+                {name}
+              </button>
+            </form>
+          ))}
+        </div>
+        <Wall
+          login={wall.login}
+          theme={themes[wall.theme] ?? themes.sticky}
+          signatures={shown.slice(0, maxShown)}
+          total={total}
+        />
+      </section>
+
+      <section>
+        <h2>Put it in your readme</h2>
+        <Copy text={snippet(wall.login)} />
+        <p className="note">GitHub keeps a copy of the picture, so changes take a few minutes to show up there.</p>
+      </section>
+
+      {shown.length > 0 && (
+        <section>
+          <h2>On the wall</h2>
+          <List entries={shown} actions={["hidden"]} />
+        </section>
+      )}
+      {hidden.length > 0 && (
+        <section>
+          <h2>Hidden</h2>
+          <List entries={hidden} actions={["shown"]} />
+        </section>
+      )}
+
+      <section>
+        <details>
+          <summary>Delete this wall</summary>
+          <p>All {total + waiting.length + hidden.length} signatures go with it and the picture in your readme stops working.</p>
+          <form action={deleteWall}>
+            <button className="danger">Delete wall</button>
+          </form>
+        </details>
+      </section>
+    </>
+  );
+}
+
+const words: Record<Status, string> = { shown: "Show", hidden: "Hide", waiting: "" };
+
+function List({ entries, actions }: { entries: Entry[]; actions: Status[] }) {
+  return (
+    <ul className="list">
+      {entries.map((entry) => (
+        <li key={entry.signerId}>
+          <Drawing entry={entry} />
+          <a href={`https://github.com/${entry.login}`}>@{entry.login}</a>
+          <div className="choose">
+            {actions.map((status) => (
+              <form key={status} action={setStatus.bind(null, entry.signerId, status)}>
+                <button className={status === "shown" ? "main" : "plain"} aria-label={`${words[status]} ${entry.login}`}>
+                  {words[status]}
+                </button>
+              </form>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Drawing({ entry }: { entry: Entry }) {
+  if (!entry.strokes.length) return <p className="note">Deleted their drawing</p>;
+  const { x, y, width, height } = bounds(entry.strokes);
+  return (
+    <svg
+      className="drawing"
+      viewBox={`${x - 6} ${y - 6} ${width + 12} ${height + 12}`}
+      role="img"
+      aria-label={`Signature of ${entry.login}`}
+    >
+      {entry.strokes.map((stroke, i) => (
+        <path key={i} d={strokePath(stroke)} />
+      ))}
+    </svg>
+  );
+}

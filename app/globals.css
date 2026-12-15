@@ -1,0 +1,382 @@
+/* carbon copy paper and pen ink, the only loud thing is the flag */
+:root {
+  --copy: #f9d7de;
+  --copy-dark: #efb9c5;
+  --sheet: #fff;
+  --ink: #1f2c8f;
+  --ink-soft: #4d58a6;
+  --rule: #b3bdec;
+  --flag: #ffd83d;
+  --stamp: #b3202c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--copy);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--archivo), system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.top,
+main {
+  width: min(52.5rem, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+main {
+  padding: 3.5rem 0 6rem;
+}
+
+main > section {
+  margin-top: 4rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+p {
+  max-width: 38rem;
+}
+
+a,
+.link {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover,
+.link:hover:not(:disabled) {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration-line: underline;
+}
+
+.main,
+.plain,
+.danger {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.main {
+  background: var(--ink);
+  color: #fff;
+}
+
+.main:hover:not(:disabled) {
+  background: #141e6b;
+}
+
+.plain {
+  background: none;
+}
+
+.danger {
+  background: var(--stamp);
+  border-color: var(--stamp);
+  color: #fff;
+}
+
+.note {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.error {
+  margin: 1rem 0;
+  color: var(--stamp);
+  font-weight: 600;
+}
+
+/* header */
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: 1.5rem;
+}
+
+.logo {
+  font-weight: 800;
+  font-stretch: 112%;
+  text-decoration: none;
+}
+
+.top nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.intro {
+  margin-bottom: 2.25rem;
+}
+
+.intro p {
+  margin-top: 1rem;
+  font-size: 1.1875rem;
+}
+
+/* the paper you sign on */
+
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  box-shadow: 0.5rem 0.5rem 0 var(--copy-dark);
+}
+
+.pad {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pad path,
+.drawing path {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.drawing path {
+  stroke-width: 3;
+}
+
+.pad .rule {
+  stroke: var(--rule);
+  stroke-width: 2;
+}
+
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  padding: 0.9rem 1.25rem;
+  border-top: 2px solid var(--rule);
+}
+
+.under .end {
+  margin-left: auto;
+}
+
+.flag {
+  position: absolute;
+  right: -2.75rem;
+  top: 56%;
+  padding: 0.5rem 1rem 0.5rem 2.1rem;
+  background: var(--flag);
+  clip-path: polygon(0 50%, 1.4rem 0, 100% 0, 100% 100%, 1.4rem 100%);
+  font-weight: 700;
+  pointer-events: none;
+  transition: translate 0.25s;
+}
+
+/* out of the way once there is something on the line */
+.flag[data-peeled="true"] {
+  translate: 2.5rem;
+}
+
+.sheet + .note,
+.error + .note {
+  margin-top: 1.25rem;
+}
+
+.done p {
+  padding: 2.25rem 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* walls */
+
+.wall {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.tabs button {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.2rem 0;
+}
+
+.tabs button:hover {
+  border-color: var(--copy-dark);
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: var(--ink);
+  font-weight: 700;
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.steps li::marker {
+  font-weight: 700;
+}
+
+.steps li .main {
+  margin: 0 0.75rem 0.25rem 0;
+}
+
+.copy {
+  display: flex;
+  margin: 0.5rem 0 0.75rem;
+  background: var(--sheet);
+}
+
+.copy code,
+.line {
+  flex: 1;
+  overflow-x: auto;
+  padding: 0.8rem 1rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.line {
+  display: block;
+  margin-top: 0.5rem;
+  background: var(--sheet);
+}
+
+.copy button {
+  border: 0;
+  border-left: 2px solid var(--rule);
+  background: none;
+  min-width: 5.5rem;
+  font-weight: 600;
+}
+
+.copy button:hover {
+  background: var(--flag);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+  align-content: end;
+  background: var(--sheet);
+  padding: 1rem;
+}
+
+.drawing {
+  width: 100%;
+  height: 6rem;
+}
+
+.choose {
+  display: flex;
+  gap: 0.5rem;
+}
+
+summary {
+  cursor: pointer;
+}
+
+details p {
+  margin: 0.75rem 0;
+}
+
+/* no room for the flag to stick out */
+@media (max-width: 62rem) {
+  .flag {
+    right: 0;
+    top: auto;
+    bottom: calc(100% - 0.75rem);
+  }
+}
+
+@media (max-width: 62rem) {
+  .flag[data-peeled="true"] {
+    translate: 0 -0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag {
+    transition: none;
+  }
+}
+
+@media (max-width: 34rem) {
+  .under .end {
+    margin-left: 0;
+    width: 100%;
+  }
+}
