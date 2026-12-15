@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import signatures from "@/lib/demo.json";
+import { realProfile } from "@/lib/site";
 import { cleanStrokes, type Stroke } from "@/lib/strokes";
 import { themes } from "@/themes";
 import { Pad } from "./Pad";
@@ -45,7 +46,10 @@ export function Try({ loggedIn }: { loggedIn: boolean }) {
             </button>
           ))}
         </div>
-        <p className="note">This is how it looks in your readme. The people on it are made up.</p>
+        <p className="note">
+          This is how it looks in your readme. The people on it are made up, here is{" "}
+          <a href={realProfile}>one on a real profile</a>.
+        </p>
       </div>
       <section>
         <h2>Try it</h2>

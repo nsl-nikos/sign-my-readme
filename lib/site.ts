@@ -2,6 +2,8 @@ export const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\
 // what people paste in their readme, can be another address of the same site (see .env.example)
 const wallSite = (process.env.WALL_URL || site).replace(/\/$/, "");
 export const repo = "https://github.com/nsl-nikos/sign-my-readme";
+// a profile with a wall on it, linked under the example on the front page
+export const realProfile = "https://github.com/nsl-nikos";
 
 // letters, numbers and dashes, 39 at most. github has some old names that end in a dash
 export const isLogin = (text: unknown): text is string =>

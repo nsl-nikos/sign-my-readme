@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { signHere } from "@/lib/hand";
 import { padHeight, padWidth, smooth, strokePath, type Stroke } from "@/lib/strokes";
 
 type Props = {
@@ -11,20 +12,8 @@ type Props = {
   children?: ReactNode;
 };
 
-// "sign here" and an arrow to the line, written with another pen
-const hint = [
-  "M22 26c-5-5-14-2-13 4 1 5 12 4 12 10 0 6-10 8-15 3",
-  "M32 26c0 6-1 12 0 17",
-  "M33 16l.6.6",
-  "M55 28c-6-5-14 0-13 8 1 7 9 8 13 1M56 26c0 10 1 20-1 27-2 6-10 6-13 2",
-  "M66 26c1 6 0 12 0 18M66 33c3-7 12-10 13-2 0 5 0 9 1 13",
-  "M102 7c0 12-1 25-1 37M101 34c3-8 13-10 14-1 0 4 0 8 1 11",
-  "M124 35c5 0 12-1 12-5 0-5-8-6-11 0-3 7 1 14 8 13 2 0 4-1 5-2",
-  "M147 26c1 6 0 12 0 18M147 33c2-5 6-8 11-6",
-  "M163 35c5 0 12-1 12-5 0-5-8-6-11 0-3 7 1 14 8 13 2 0 4-1 5-2",
-  "M150 58c12 22 2 42-34 54",
-  "M128 98c-5 5-9 10-13 14 7 1 13 2 19 4",
-];
+// written with another pen, with an arrow to the line
+const hint = [...signHere, "M150 58c12 22 2 42-34 54", "M128 98c-5 5-9 10-13 14 7 1 13 2 19 4"];
 
 export function Pad({ strokes, onChange, disabled, children }: Props) {
   const [current, setCurrent] = useState<Stroke | null>(null);
