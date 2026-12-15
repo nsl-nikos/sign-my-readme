@@ -1,6 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { inspect } from "node:util";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
@@ -25,10 +26,21 @@ const kinds: Record<string, () => Promise<[Store, () => Promise<unknown>]>> = {
     await db.exec(schema);
     const server = new PGLiteSocketServer({ db, port: 0 });
     await server.start();
-    const store = postgresStore(`postgres://postgres@${server.getServerConn()}/postgres`, { max: 1 });
+    const store = postgresStore(`postgres://postgres@${server.getServerConn()}\n  /postgres`, { max: 1 });
     return [store, async () => (await store.close(), await server.stop(), await db.close())];
   },
 };
+
+test("a broken address doesnt put the password in the logs", () => {
+  let error: unknown;
+  try {
+    postgresStore("postgres://me:hunter2@host:port/postgres");
+  } catch (e) {
+    error = e;
+  }
+  expect(String(error)).toContain("DATABASE_URL");
+  expect(inspect(error)).not.toContain("hunter2");
+});
 
 describe.each(Object.keys(kinds))("%s store", (kind) => {
   let store: Store;

@@ -15,7 +15,11 @@ const toEntry = (row: EntryRow): Entry => ({
   signedAt: row.signed_at,
 });
 
-export function postgresStore(url: string, options: postgres.Options<{}> = {}): Store & { close(): Promise<void> } {
+export function postgresStore(address: string, options: postgres.Options<{}> = {}): Store & { close(): Promise<void> } {
+  // a copied address can come with a line break in it
+  const url = address.replace(/\s+/g, "");
+  // the error from new URL() has the whole address in it, password included, and that ends up in the logs
+  if (!URL.canParse(url)) throw new Error("DATABASE_URL isnt a valid address, a symbol in the password can cause it");
   // encrypted unless its on this machine or the url says something else with ?sslmode=
   const { hostname, searchParams } = new URL(url);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
