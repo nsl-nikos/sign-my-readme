@@ -13,7 +13,7 @@
 
 Let people sign your GitHub profile.
 
-**[Get your wall](https://signmy.ink)** · **[Sign mine](https://signmy.ink/u/nsl-nikos)**
+**[Get your wall](https://signmy.ink)** · **[Give it a try](https://signmy.ink/u/nsl-nikos)**
 
 </div>
 
@@ -21,7 +21,7 @@ Let people sign your GitHub profile.
 
 ## What is it?
 
-A wall of signatures in your GitHub readme. You send people a link, they draw their name, and it shows up on your profile. The people on the wall above are made up, [mine](#sign-mine) is real.
+A wall of signatures in your GitHub readme. You send people a link, they draw their name, and it shows up on your profile. The people on the wall above are made up, [mine](#give-it-a-try) is real.
 
 
 ## Who can sign it?
@@ -56,9 +56,9 @@ It works in any readme. To have it on your profile you need a public repo with t
 The address in the line is the same site as signmy.ink, it's the one that stays the same if the domain ever changes.
 
 
-## Sign mine
+## Give it a try
 
-Click it and leave your name.
+Click on the banner, it will send you to my wall where you can leave your signature!
 
 <a href="https://sign-my-readme.vercel.app/u/nsl-nikos"><img alt="the wall of nsl-nikos" src="https://sign-my-readme.vercel.app/u/nsl-nikos/wall.svg" width="100%"></a>
 
@@ -77,34 +77,31 @@ Click it and leave your name.
 
 <br>
 
-# The technical part
-
 ## Themes
+
+These are the themes available:
 
 <table>
   <tr>
     <td width="33%" align="center">
       <img src="assets/sticky.svg" alt="the wall with sticky notes"><br>
       <b>Sticky notes</b><br>
-      <code>?theme=sticky</code><br>
       by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
     </td>
     <td width="33%" align="center">
       <img src="assets/chalkboard.svg" alt="the wall on a chalkboard"><br>
       <b>Chalkboard</b><br>
-      <code>?theme=chalkboard</code><br>
       by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
     </td>
     <td width="33%" align="center">
       <img src="assets/neon.svg" alt="the wall in neon on a brick wall"><br>
       <b>Neon</b><br>
-      <code>?theme=neon</code><br>
       by <a href="https://github.com/nsl-nikos">nsl-nikos</a>
     </td>
   </tr>
 </table>
 
-The one you pick on your wall page is used everywhere. With `?theme=` after `wall.svg` you can have one for light mode and one for dark mode:
+You pick one on your wall page. To use another one in a single readme, put `?theme=sticky`, `?theme=chalkboard` or `?theme=neon` after `wall.svg`. That way you can also have one for light mode and one for dark mode:
 
 ```html
 <a href="https://sign-my-readme.vercel.app/u/your-name">
@@ -116,7 +113,7 @@ The one you pick on your wall page is used everywhere. With `?theme=` after `wal
 ```
 
 
-## Make your own theme
+### Make your own theme
 
 A theme is one file, 20 to 30 lines with the colors and the background. [How to make one](CONTRIBUTING.md), your name goes under it in the list above.
 

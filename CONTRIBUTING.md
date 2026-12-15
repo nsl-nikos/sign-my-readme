@@ -9,7 +9,7 @@ Themes are the easiest way in, but fixes and ideas are welcome too. For anything
 3. `npm run dev` and open http://localhost:3000, your theme is in the list above the wall
 4. Run `npm test`, it checks every theme
 5. Run `npm run walls` to save its picture in `assets/`
-6. Add it to the themes in the readme, copy one of the `<td>` blocks, and open a pull request with that picture in it
+6. Add it to the themes in the readme, copy one of the `<td>` blocks and add its `?theme=` to the line under them, and open a pull request with that picture in it
 
 New files only show up after restarting `npm run dev`, changes in them right away.
 

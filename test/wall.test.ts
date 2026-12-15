@@ -91,7 +91,7 @@ test("profile pictures go inside the svg, without one its an identicon", () => {
   const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: [{ ...first, avatar }, second] });
   expect(svg.match(/<image /g)).toHaveLength(1);
   expect(svg).toContain(`href="${avatar}"`);
-  expect(svg.match(/<g clip-path/g)).toHaveLength(1);
+  expect(svg.match(/<g class="pic" clip-path/g)).toHaveLength(1);
 });
 
 test("long names are cut", () => {

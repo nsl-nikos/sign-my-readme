@@ -123,8 +123,9 @@ export function renderWall({ login, theme, signatures, total = signatures.length
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escape(title)}" font-family="${font}">` +
     `<title>${escape(title)}</title>` +
-    // on a phone the wall is under half its size, the names would be too small to read
-    `<style>.who{transform-box:fill-box;transform-origin:50% 100%}@media(max-width:560px){.who{transform:scale(var(--big))}}` +
+    // on a phone the wall is under half its size, the names would be too small to read.
+    // the picture grows less than the name, otherwise it covers the drawing
+    `<style>.who{transform-box:fill-box;transform-origin:50% 100%}@media(max-width:560px){.who{transform:scale(var(--big))}.pic{transform-box:fill-box;transform-origin:100% 50%;transform:scale(.72)}}` +
     `.ink{fill:none;stroke-width:${theme.penWidth ?? 3};stroke-linecap:round;stroke-linejoin:round}` +
     // the gap is longer than the line, otherwise the round cap leaves a dot where the line starts
     // :where so this stays weaker than the names in keyframes(), it resets them otherwise
@@ -166,8 +167,8 @@ function signer(spot: Spot, { login, avatar }: Signature, theme: Theme): string 
   const x = Math.round(spot.x + (spot.width - width) / 2);
   const y = spot.y + spot.height - 30;
   const picture = avatar
-    ? `<image x="${x}" y="${y}" width="${size}" height="${size}" clip-path="url(#round)" href="${escape(avatar)}"/>`
-    : `<g clip-path="url(#round)">${identicon(login, x, y, size)}</g>`;
+    ? `<image class="pic" x="${x}" y="${y}" width="${size}" height="${size}" clip-path="url(#round)" href="${escape(avatar)}"/>`
+    : `<g class="pic" clip-path="url(#round)">${identicon(login, x, y, size)}</g>`;
   const big = Math.min(maxBig, (spot.width - 12) / width).toFixed(2);
   return `<g class="who" style="--big:${big}">${picture}<text x="${x + size + gap}" y="${y + 17}" font-size="14" fill="${theme.label}">${escape(name)}</text></g>`;
 }
