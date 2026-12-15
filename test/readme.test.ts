@@ -42,12 +42,12 @@ test("finds the copies of this wall and nothing else", () => {
 test("an old copy isnt up to date, the new one is", async () => {
   const before = renderWall((await readmeWall(wall))(null));
   github(`<img src="${camo(ours)}">`, { [camo(ours)]: before });
-  expect(await onProfile(wall)).toBe(true);
+  expect(await onProfile(wall)).toBe("new");
 
   await store().sign(1, { id: 3, login: "bo" }, demo[1].strokes, "shown");
-  expect(await onProfile(wall)).toBe(false);
+  expect(await onProfile(wall)).toBe("old");
   github(`<img src="${camo(ours)}">`, { [camo(ours)]: renderWall((await readmeWall(wall))(null)) });
-  expect(await onProfile(wall)).toBe(true);
+  expect(await onProfile(wall)).toBe("new");
 });
 
 test("with one for light and one for dark mode both have to be new", async () => {
@@ -55,16 +55,18 @@ test("with one for light and one for dark mode both have to be new", async () =>
   const html = `<source srcset="${dark}"><img src="${light}">`;
   const now = await readmeWall(wall);
   github(html, { [light]: renderWall(now("sticky")), [dark]: renderWall(now("neon")) });
-  expect(await onProfile(wall)).toBe(true);
+  expect(await onProfile(wall)).toBe("new");
   github(html, { [light]: renderWall(now("sticky")), [dark]: "<svg/>" });
-  expect(await onProfile(wall)).toBe(false);
+  expect(await onProfile(wall)).toBe("old");
 });
 
-test("no readme, no wall in it or no answer is null", async () => {
+test("no wall in the readme isnt the same as no answer", async () => {
   github(null);
-  expect(await onProfile(wall)).toBeNull();
+  expect(await onProfile(wall)).toBe("none");
   github("<p>hi</p>");
-  expect(await onProfile(wall)).toBeNull();
+  expect(await onProfile(wall)).toBe("none");
+  vi.stubGlobal("fetch", async () => new Response("too many requests", { status: 403 }));
+  expect(await onProfile(wall)).toBe("unknown");
   vi.stubGlobal("fetch", () => Promise.reject(new Error("offline")));
-  expect(await onProfile(wall)).toBeNull();
+  expect(await onProfile(wall)).toBe("unknown");
 });

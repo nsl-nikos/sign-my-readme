@@ -31,8 +31,11 @@ export function copies(html: string, login: string): { copy: string; theme: stri
   return [...found].map(([copy, theme]) => ({ copy, theme }));
 }
 
-/** true when github shows the newest wall on the profile, null when there is no wall on it or github doesnt answer */
-export async function onProfile(wall: Wall): Promise<boolean | null> {
+// none: there is no wall in the profile readme, unknown: github didnt answer
+export type OnProfile = "new" | "old" | "none" | "unknown";
+
+/** which wall github shows on the profile right now */
+export async function onProfile(wall: Wall): Promise<OnProfile> {
   try {
     const { GITHUB_CLIENT_ID: id, GITHUB_CLIENT_SECRET: secret } = process.env;
     const readme = await fetch(`https://api.github.com/repos/${wall.login}/${wall.login}/readme`, {
@@ -45,9 +48,10 @@ export async function onProfile(wall: Wall): Promise<boolean | null> {
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(4000),
     });
-    if (!readme.ok) return null;
+    if (readme.status === 404) return "none";
+    if (!readme.ok) return "unknown";
     const there = copies(await readme.text(), wall.login);
-    if (!there.length) return null;
+    if (!there.length) return "none";
 
     const newest = await readmeWall(wall);
     const same = await Promise.all(
@@ -56,8 +60,8 @@ export async function onProfile(wall: Wall): Promise<boolean | null> {
         return svg.includes(`data-version="${version(newest(theme))}"`);
       }),
     );
-    return same.every(Boolean);
+    return same.every(Boolean) ? "new" : "old";
   } catch {
-    return null;
+    return "unknown";
   }
 }

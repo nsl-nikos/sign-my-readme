@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { OnProfile } from "@/lib/readme";
 import { githubKeeps } from "@/lib/site";
 
 const key = "wall on my profile";
@@ -29,14 +30,19 @@ export function Live({ version, login }: { version: string; login: string }) {
     const look = async () => {
       // the good news waits until somebody is looking
       if (document.hidden) return void (timer = setTimeout(look, 2 * seconds));
-      const live: boolean | null = await fetch("/api/live")
+      const live: OnProfile = await fetch("/api/live")
         .then((r) => r.json())
         .then((answer) => answer.live)
-        .catch(() => null);
+        .catch(() => "unknown");
       if (left) return;
-      if (live === null && !there.current) return;
+      // never there, or taken out of the readme while this page was open
+      if (live === "none") {
+        there.current = false;
+        return setState(null);
+      }
+      if (live === "unknown" && !there.current) return;
       there.current = true;
-      if (live && Date.now() >= allGone) {
+      if (live === "new" && Date.now() >= allGone) {
         if (!waited) return setState(null);
         setState("done");
         timer = setTimeout(() => setState(null), 12 * seconds);

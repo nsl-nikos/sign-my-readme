@@ -6,6 +6,6 @@ import { store } from "@/lib/store";
 export async function GET() {
   const user = await currentUser();
   const wall = user && (await store().wall(user.login));
-  const live = wall && wall.ownerId === user.id ? await onProfile(wall) : null;
+  const live = wall && wall.ownerId === user.id ? await onProfile(wall) : "none";
   return Response.json({ live }, { headers: { "cache-control": "no-store" } });
 }
