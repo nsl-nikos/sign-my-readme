@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PenLine } from "@/components/PenLine";
 import { currentUser } from "@/lib/session";
 import { repo, site } from "@/lib/site";
 import { leave } from "./actions";
@@ -25,6 +26,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={archivo.variable}>
       <body>
+        <PenLine />
         <header className="top">
           <Link href="/" className="logo">
             sign-my-readme

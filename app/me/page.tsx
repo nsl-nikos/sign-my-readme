@@ -87,7 +87,7 @@ async function Everything({ user }: { user: User }) {
           ))}
         </div>
         <p className="note">
-          People sign it on <a href={`/u/${wall.login}`}>{`${new URL(site).host}/u/${wall.login}`}</a>, you can send that
+          This is how it looks in your readme. People sign it on <a href={`/u/${wall.login}`}>{`${new URL(site).host}/u/${wall.login}`}</a>, you can send that
           link to anyone.
         </p>
       </section>

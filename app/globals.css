@@ -1,4 +1,4 @@
-/* carbon copy paper and pen ink, the only loud thing is the flag */
+/* carbon copy paper and pen ink, the only loud thing is the red pen */
 :root {
   --copy: #f9d7de;
   --copy-dark: #efb9c5;
@@ -6,7 +6,7 @@
   --ink: #1f2c8f;
   --ink-soft: #4d58a6;
   --rule: #b3bdec;
-  --flag: #ffd83d;
+  --marker: #ffd83d;
   --stamp: #b3202c;
 }
 
@@ -32,7 +32,7 @@ main {
   padding: 3.5rem 0 6rem;
 }
 
-main > section {
+.page > section {
   margin-top: 4rem;
 }
 
@@ -155,6 +155,40 @@ button:disabled {
   gap: 1.25rem;
 }
 
+/* between pages: a pen line over the top while the next one loads, then the page fades in */
+
+.pen-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1;
+  width: 100%;
+  height: 1rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.pen-line[data-on="true"] {
+  opacity: 1;
+}
+
+.pen-line path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.page {
+  animation: appear 0.3s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .intro {
   margin-bottom: 2.25rem;
 }
@@ -220,33 +254,20 @@ button:disabled {
   margin-left: auto;
 }
 
-/* stuck on the paper, the tip is where the pen goes */
-.paper {
-  position: relative;
+/* a note from another pen, gone with the first line */
+.hint {
+  transform: translate(330px, 18px) scale(1.3);
+  transition: opacity 0.2s;
 }
 
-.flag {
-  position: absolute;
-  left: 10%;
-  top: 73.5%;
-  padding: 0.45rem 1rem 0.45rem 1.9rem;
-  background: var(--flag);
-  clip-path: polygon(0 50%, 1.2rem 0, 100% 0, 100% 100%, 1.2rem 100%);
-  font-weight: 700;
-  line-height: 1.3;
-  pointer-events: none;
-  translate: 0 -50%;
-  transition:
-    translate 0.35s ease-in,
-    rotate 0.35s ease-in,
-    opacity 0.35s ease-in;
-}
-
-/* peeled off with the first line */
-.flag[data-peeled="true"] {
-  translate: 2.5rem -5rem;
-  rotate: 14deg;
+.hint[data-gone="true"] {
   opacity: 0;
+}
+
+.pad .hint path {
+  vector-effect: none;
+  stroke: var(--stamp);
+  stroke-width: 2.2;
 }
 
 /* paper with something already written on it: loading, wrong address, errors */
@@ -270,6 +291,16 @@ button:disabled {
   .written path:not(.rule) {
     stroke-dasharray: 1 2;
     animation: write 0.45s calc(0.25s + var(--i) * 0.4s) ease-in-out backwards;
+  }
+
+  .pen-line[data-on="true"] path {
+    stroke-dasharray: 1 2;
+    animation: write 1.2s cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+
+  .hint path {
+    stroke-dasharray: 1 2;
+    animation: write 0.22s calc(0.5s + var(--i) * 0.13s) ease-out backwards;
   }
 
   .written .dot {
@@ -415,7 +446,7 @@ button:disabled {
 }
 
 .copy button:hover {
-  background: var(--flag);
+  background: var(--marker);
 }
 
 .list {
@@ -463,19 +494,7 @@ details p {
   margin: 0.75rem 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .flag {
-    transition: none;
-  }
-}
-
 @media (max-width: 34rem) {
-  .flag {
-    font-size: 0.875rem;
-    padding: 0.3rem 0.7rem 0.3rem 1.5rem;
-    clip-path: polygon(0 50%, 0.9rem 0, 100% 0, 100% 100%, 0.9rem 100%);
-  }
-
   .under .end {
     margin-left: 0;
     width: 100%;
