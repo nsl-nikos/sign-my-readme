@@ -24,8 +24,19 @@ export function postgresStore(address: string, options: postgres.Options<{}> = {
   const { hostname, searchParams } = new URL(url);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
   if (!local && !searchParams.has("sslmode")) options = { ssl: "require", ...options };
-  // prepare off because the supabase pooler doesnt keep prepared statements
-  const sql = postgres(url, { prepare: false, max: 3, ...options });
+  const sql = postgres(url, {
+    max: 3,
+    // the supabase pooler doesnt keep prepared statements, and hangs or mixes up the answers
+    // when a connection gets a second query before the first one is done
+    prepare: false,
+    max_pipeline: 1,
+    // only needed for array columns, there are none
+    fetch_types: false,
+    // seconds, an error is better than a page that loads forever
+    query_timeout: 8,
+    idle_timeout: 20,
+    ...options,
+  });
 
   // somebody else can take a github name after a rename, the newest login wins
   const freeLogin = (id: number, login: string) =>
