@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { deleteWall, setSignHere, setStatus, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
+import { Live } from "@/components/Live";
 import { Mine } from "@/components/Mine";
 import { Wall } from "@/components/Wall";
 import { withAvatars } from "@/lib/avatar";
@@ -10,7 +11,7 @@ import { currentUser } from "@/lib/session";
 import { site, snippet } from "@/lib/site";
 import { store, type Entry, type Status } from "@/lib/store";
 import { bounds, strokePath } from "@/lib/strokes";
-import { maxShown } from "@/lib/wall";
+import { maxShown, version } from "@/lib/wall";
 import { themes } from "@/themes";
 
 export const metadata: Metadata = { title: "Your wall" };
@@ -30,7 +31,14 @@ export default async function MyWall() {
   ]);
 
   const first = !mine && total === 0;
-  const onWall = await withAvatars(shown.slice(0, maxShown));
+  const picture = {
+    login: wall.login,
+    theme: themes[wall.theme] ?? themes.sticky,
+    signatures: await withAvatars(shown.slice(0, maxShown)),
+    total,
+    waiting: waiting.length,
+    signHere: wall.signHere,
+  };
 
   return (
     <>
@@ -57,15 +65,7 @@ export default async function MyWall() {
       )}
 
       <section className="preview">
-        <Wall
-          login={wall.login}
-          theme={themes[wall.theme] ?? themes.sticky}
-          signatures={onWall}
-          total={total}
-          waiting={waiting.length}
-          signHere={wall.signHere}
-          links
-        />
+        <Wall {...picture} links />
         <div className="tabs" role="group" aria-label="Theme">
           {Object.entries(themes).map(([id, { name, by }]) => (
             <form key={id} action={setTheme.bind(null, id)}>
@@ -92,7 +92,7 @@ export default async function MyWall() {
       <section>
         <h2>Put it in your readme</h2>
         <Copy text={snippet(wall.login)} />
-        <p className="note">GitHub keeps a copy of the picture, so changes take a few minutes to show up there.</p>
+        <p className="note">GitHub keeps a copy of the picture, so changes take about a minute to show up there.</p>
         <p className="note">
           No profile readme yet?{" "}
           <a href={`https://github.com/new?name=${wall.login}`}>Make a public repo named {wall.login}</a> with a readme in
@@ -122,6 +122,7 @@ export default async function MyWall() {
           </form>
         </details>
       </section>
+      <Live version={version(picture)} login={wall.login} />
     </>
   );
 }

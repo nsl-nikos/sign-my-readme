@@ -73,8 +73,19 @@ export function layout(signatures: number, note = "", signHere = true) {
   };
 }
 
+// another one whenever the wall looks different, to tell an old copy from a new one.
+// the profile pictures dont count, they can be missing for a moment
+export function version({ theme, signatures, total = signatures.length, waiting, signHere = true }: Wall): string {
+  const shown = visible(signatures);
+  const note = footnote(shown.length, total, waiting);
+  const { empty } = layout(shown.length, note, signHere);
+  const looks = [theme.name, note, empty, shown.map(({ login, strokes }) => [login, strokes])];
+  return hash(JSON.stringify(looks)).toString(36).slice(2);
+}
+
 // github shows this inside an <img>, so no scripts, no outside fonts or images, only css animations
-export function renderWall({ login, theme, signatures, total = signatures.length, waiting, first, signHere }: Wall): string {
+export function renderWall(wall: Wall): string {
+  const { login, theme, signatures, total = signatures.length, waiting, first, signHere } = wall;
   const shown = visible(signatures);
   const note = footnote(shown.length, total, waiting);
   const { width, height, spot: place, empty: hasEmpty } = layout(shown.length, note, signHere);
@@ -127,7 +138,7 @@ export function renderWall({ login, theme, signatures, total = signatures.length
 
   const title = `Signatures on the wall of ${login}`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${escape(title)}" font-family="${font}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" data-version="${version(wall)}" role="img" aria-label="${escape(title)}" font-family="${font}">` +
     `<title>${escape(title)}</title>` +
     // on a phone the wall is under half its size, the names would be too small to read.
     // the picture grows less than the name, otherwise it covers the drawing

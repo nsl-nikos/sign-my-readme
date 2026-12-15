@@ -1,6 +1,10 @@
 export const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 // what people paste in their readme, can be another address of the same site (see .env.example)
 const wallSite = (process.env.WALL_URL || site).replace(/\/$/, "");
+// a readme can have either one
+export const wallHosts = [site, wallSite].map((address) => new URL(address).host);
+// seconds github keeps its copy of a wall before it asks for a new one
+export const githubKeeps = 60;
 export const repo = "https://github.com/nsl-nikos/sign-my-readme";
 // a profile with a wall on it, linked under the example on the front page
 export const realProfile = "https://github.com/nsl-nikos";

@@ -69,7 +69,7 @@ Click on the banner, it will send you to my wall where you can leave your signat
 - It saves your GitHub id and name, the drawing and when you signed
 - You can delete your signature where you signed, and your whole wall on your wall page
 - The wall shows the newest 15 signatures and counts the rest
-- New signatures take up to 5 minutes to show up, GitHub keeps its own copy of the picture
+- New signatures take about a minute to show up, GitHub keeps its own copy of the picture
 
 <br>
 

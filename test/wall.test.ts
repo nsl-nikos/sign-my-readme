@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import demo from "../lib/demo.json";
-import { footnote, layout, maxShown, renderWall } from "../lib/wall";
+import { footnote, layout, maxShown, renderWall, version } from "../lib/wall";
 import { themes } from "../themes";
 
 const many = Array.from({ length: 40 }, (_, i) => ({ login: `person-${i}`, strokes: demo[i % demo.length].strokes }));
@@ -86,6 +86,20 @@ test("the empty spot can be turned off, but not on a wall with nobody on it", ()
   expect(renderWall({ ...wall, signatures: [] })).toContain("sign here");
   // 4 fit in one row without it
   expect(height(renderWall({ ...wall, signatures: many.slice(0, 4) }))).toBe(height(renderWall({ ...wall, signatures: [] })));
+});
+
+test("the version changes when the wall looks different, and only then", () => {
+  const wall = { login: "ana", theme: themes.sticky, signatures: demo };
+  const others = [
+    { ...wall, theme: themes.neon },
+    { ...wall, signatures: demo.slice(1) },
+    { ...wall, signatures: [{ ...demo[0], strokes: demo[1].strokes }, ...demo.slice(1)] },
+    { ...wall, waiting: 1 },
+    { ...wall, signHere: false },
+  ];
+  expect(new Set([wall, ...others].map(version)).size).toBe(others.length + 1);
+  expect(version({ ...wall, waiting: 0, signatures: demo.map((s) => ({ ...s, avatar: "data:image/png;base64,AA" })) })).toBe(version(wall));
+  expect(renderWall(wall)).toContain(`data-version="${version(wall)}"`);
 });
 
 test("deleted drawings are skipped", () => {
