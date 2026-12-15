@@ -37,6 +37,7 @@ export function Try() {
           theme={themes[theme]}
           signatures={mine ? [{ login: "you", strokes: mine }, ...signatures] : signatures}
         />
+        <p className="note">This is how your wall looks in your readme. The people on it are made up.</p>
       </section>
     </>
   );

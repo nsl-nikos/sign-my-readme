@@ -67,6 +67,11 @@ export default async function MyWall() {
         <h2>Put it in your readme</h2>
         <Copy text={snippet(wall.login)} />
         <p className="note">GitHub keeps a copy of the picture, so changes take a few minutes to show up there.</p>
+        <p className="note">
+          No profile readme yet?{" "}
+          <a href={`https://github.com/new?name=${wall.login}`}>Make a public repo named {wall.login}</a> with a readme in
+          it, GitHub shows it on your profile.
+        </p>
       </section>
 
       {shown.length > 0 && (

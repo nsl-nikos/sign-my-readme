@@ -14,21 +14,36 @@ A guestbook for your GitHub readme, signed by hand.
 
 <br>
 
-The wall above is what shows up in your readme. It's a picture, but one that changes by itself: somebody signs, you approve it, and they are on it.
+Everyone gets their own wall. You put yours in your own readme, and the people who visit it can sign it. The wall above is an example, the people on it are made up.
 
-You can't draw inside a GitHub readme, so clicking the wall opens your page on [signmy.ink](https://signmy.ink). People draw their name there, log in with GitHub and send it. Their profile picture and name go under the signature, and on your page every signature opens the GitHub profile of who made it.
 
-The people on this wall are made up.
+## How it works
+
+1. You log in on [signmy.ink](https://signmy.ink) and get your wall
+2. You paste one line in your readme, and the wall shows up there
+3. Ana visits your profile, clicks the wall and draws her name
+4. You approve it, and Ana is on your wall with her profile picture
+
+You can't draw inside a GitHub readme, so clicking the wall opens your page on signmy.ink. On that page every signature opens the GitHub profile of who made it.
+
+
+## Sign mine
+
+This one is real. Click it and leave your name.
+
+[![the wall of nsl-nikos](https://sign-my-readme.vercel.app/u/nsl-nikos/wall.svg)](https://sign-my-readme.vercel.app/u/nsl-nikos)
 
 
 ## Get yours
 
 1. Log in on [signmy.ink](https://signmy.ink)
-2. Paste your line in any readme, your profile or a project
+2. Paste your line in your profile readme, or in any project
 
 ```md
 [![sign my readme](https://sign-my-readme.vercel.app/u/your-name/wall.svg)](https://sign-my-readme.vercel.app/u/your-name)
 ```
+
+No profile readme yet? Make a public repo with the same name as your account and add a `README.md` to it, GitHub shows it on your profile.
 
 Nothing goes up before you approve it. Hiding a signature also stops that person from signing again.
 

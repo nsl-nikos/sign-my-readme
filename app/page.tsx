@@ -13,13 +13,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <div className="intro">
         <h1>A guestbook for your GitHub readme, signed by hand</h1>
         <p>
-          Your readme shows a wall of signatures. People click it, draw their name here, and once you approve it they
-          are on the wall.
+          Everyone gets their own wall. You put yours in your GitHub profile, the people who visit it click it and draw
+          their name here, and once you approve it they are on your wall.
         </p>
       </div>
       <Try />
       <section className="steps">
-        <h2>Put one in your readme</h2>
+        <h2>Get your own wall</h2>
         <ol>
           <li>
             <a className="main" href="/api/login?next=/me">
@@ -28,7 +28,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
             <span>Only your public profile, it can&apos;t touch your repos.</span>
           </li>
           <li>
-            Paste the line you get in any readme
+            Paste the line you get in your profile readme, or in any project
             <code className="line">{snippet("your-name")}</code>
           </li>
           <li>Approve the signatures you like, nothing shows up before that.</li>

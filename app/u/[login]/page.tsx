@@ -43,6 +43,9 @@ export default async function SignPage({ params }: Props) {
           links
         />
         {signatures.length > 0 && <p className="note">Click a signature to see who it is on GitHub.</p>}
+        <p className="note">
+          Want a wall in your own readme? <a href="/">Get yours</a>
+        </p>
       </section>
     </>
   );
