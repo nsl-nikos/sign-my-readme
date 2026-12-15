@@ -164,6 +164,10 @@ button:disabled {
   font-size: 1.1875rem;
 }
 
+.intro .main {
+  margin-top: 1.25rem;
+}
+
 /* the paper you sign on */
 
 .sheet {
@@ -271,6 +275,10 @@ button:disabled {
   margin-bottom: 1rem;
 }
 
+.wall + .tabs {
+  margin: 0.75rem 0;
+}
+
 .tabs button {
   background: none;
   border: 0;
@@ -296,10 +304,6 @@ button:disabled {
 
 .steps li::marker {
   font-weight: 700;
-}
-
-.steps li .main {
-  margin: 0 0.75rem 0.25rem 0;
 }
 
 .copy {

@@ -22,9 +22,11 @@ export default async function SignPage({ params }: Props) {
   if (!wall) notFound();
 
   const user = await currentUser();
-  const [signatures, total, mine] = await Promise.all([
+  const own = user?.id === wall.ownerId;
+  const [signatures, total, waiting, mine] = await Promise.all([
     store().entries(wall.ownerId, "shown", maxShown).then(withAvatars),
     store().count(wall.ownerId, "shown"),
+    store().count(wall.ownerId, "waiting"),
     user ? store().entry(wall.ownerId, user.id) : null,
   ]);
 
@@ -32,20 +34,28 @@ export default async function SignPage({ params }: Props) {
     <>
       <div className="intro">
         <h1>Sign the wall of {wall.login}</h1>
+        {own && (
+          <p>
+            This one is yours. <a href="/me">{waiting ? `${waiting} waiting for you to approve` : "Open your wall page"}</a>
+          </p>
+        )}
       </div>
-      <SignForm owner={wall.login} user={user?.login ?? null} signed={mine?.status ?? null} />
+      <SignForm owner={wall.login} user={user?.login ?? null} signed={mine?.status ?? null} own={own} />
       <section className="preview">
         <Wall
           login={wall.login}
           theme={themes[wall.theme] ?? themes.sticky}
           signatures={signatures}
           total={total}
+          waiting={waiting}
           links
         />
         {signatures.length > 0 && <p className="note">Click a signature to see who it is on GitHub.</p>}
-        <p className="note">
-          Want a wall in your own readme? <a href="/">Get yours</a>
-        </p>
+        {!own && (
+          <p className="note">
+            Want a wall in your own readme? <a href="/">Get yours</a>
+          </p>
+        )}
       </section>
     </>
   );

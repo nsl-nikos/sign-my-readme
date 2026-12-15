@@ -27,6 +27,7 @@ export async function sendSignature(login: string, drawing: unknown): Promise<Se
     return { error: `${wall.login} isn't taking signatures from you.` };
   }
   revalidatePath(`/u/${login}`);
+  revalidatePath("/me");
   return { status };
 }
 

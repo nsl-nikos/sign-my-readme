@@ -1,4 +1,4 @@
-import { layout, renderWall, visible } from "@/lib/wall";
+import { footnote, layout, renderWall, visible } from "@/lib/wall";
 
 type Props = Parameters<typeof renderWall>[0] & {
   // every signature opens the github profile of who made it
@@ -8,7 +8,10 @@ type Props = Parameters<typeof renderWall>[0] & {
 // same picture as in a readme. links cant work inside an <img>, so they sit on top of it
 export function Wall({ links, ...wall }: Props) {
   const signatures = visible(wall.signatures);
-  const { width, height, spot } = layout(signatures.length, (wall.total ?? signatures.length) - signatures.length);
+  const { width, height, spot } = layout(
+    signatures.length,
+    footnote(signatures.length, wall.total, wall.waiting),
+  );
   const percent = (part: number, of: number) => `${(part / of) * 100}%`;
   return (
     <div className="wall">

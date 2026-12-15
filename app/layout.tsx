@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: "sign-my-readme", template: "%s, sign-my-readme" },
   description: "A guestbook for your GitHub readme, signed by hand.",
+  // the title and the picture are filled in from the page and opengraph-image.png
+  openGraph: { siteName: "sign-my-readme", type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#f9d7de" };

@@ -6,26 +6,45 @@ import type { Status } from "@/lib/store/types";
 import { cleanStrokes, type Stroke } from "@/lib/strokes";
 import { Pad } from "./Pad";
 
+// a drawing from the front page, it goes on the wall of whoever logs in
+export const mineKey = "my signature";
+
 type Props = {
   owner: string;
   // null when logged out
   user: string | null;
   signed: Status | null;
+  // signing your own wall
+  own?: boolean;
 };
 
-export function SignForm({ owner, user, signed }: Props) {
+export function SignForm({ owner, user, signed, own }: Props) {
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [error, setError] = useState("");
   const [again, setAgain] = useState(false);
   const [pending, start] = useTransition();
   const key = `signature/${owner}`;
 
+  const submit = (clean: Stroke[]) =>
+    start(async () => {
+      const result = await sendSignature(owner, clean);
+      if ("error" in result) return setError(result.error);
+      setStrokes([]);
+      setAgain(false);
+    });
+
   // the login leaves the page, so the drawing waits here until they are back
   useEffect(() => {
-    const saved = sessionStorage.getItem(key);
+    const from = own && sessionStorage.getItem(mineKey) ? mineKey : key;
+    const saved = sessionStorage.getItem(from);
     if (!saved) return;
-    sessionStorage.removeItem(key);
-    setStrokes(cleanStrokes(JSON.parse(saved)) ?? []);
+    sessionStorage.removeItem(from);
+    const clean = cleanStrokes(JSON.parse(saved));
+    if (!clean) return;
+    setStrokes(clean);
+    // the button they pressed said send. an old signature isnt replaced without asking
+    if (user && !signed) submit(clean);
+    else setAgain(true);
   }, [key]);
 
   const send = () => {
@@ -37,15 +56,10 @@ export function SignForm({ owner, user, signed }: Props) {
       location.href = `/api/login?next=${encodeURIComponent(`/u/${owner}`)}`;
       return;
     }
-    start(async () => {
-      const result = await sendSignature(owner, clean);
-      if ("error" in result) return setError(result.error);
-      setStrokes([]);
-      setAgain(false);
-    });
+    submit(clean);
   };
 
-  if (signed && !again) {
+  if (signed && (!again || signed === "hidden")) {
     return (
       <div className="sheet done">
         <p role="status">
@@ -81,7 +95,11 @@ export function SignForm({ owner, user, signed }: Props) {
       )}
       <p className="note">
         {user ? `Signing as ${user}. ` : "Your GitHub name and picture go under it. "}
-        {signed ? "The new one replaces your old signature." : `${owner} approves it before anyone sees it.`}
+        {signed
+          ? "The new one replaces your old signature."
+          : own
+            ? "It goes up right away, this wall is yours."
+            : `${owner} approves it before anyone sees it.`}
       </p>
     </>
   );

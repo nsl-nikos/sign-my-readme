@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { deleteWall, setStatus, setTheme } from "@/app/actions";
 import { Avatar } from "@/components/Avatar";
 import { Copy } from "@/components/Copy";
+import { Mine } from "@/components/Mine";
 import { Wall } from "@/components/Wall";
 import { withAvatars } from "@/lib/avatar";
 import { currentUser } from "@/lib/session";
-import { snippet } from "@/lib/site";
+import { site, snippet } from "@/lib/site";
 import { store, type Entry, type Status } from "@/lib/store";
 import { bounds, strokePath } from "@/lib/strokes";
 import { maxShown } from "@/lib/wall";
@@ -20,31 +21,48 @@ export default async function MyWall() {
   const user = await currentUser();
   if (!user) redirect("/api/login?next=/me");
   const wall = await store().openWall(user);
-  const [waiting, shown, hidden, total] = await Promise.all([
+  const [waiting, shown, hidden, total, mine] = await Promise.all([
     store().entries(user.id, "waiting", most),
     store().entries(user.id, "shown", most),
     store().entries(user.id, "hidden", most),
     store().count(user.id, "shown"),
+    store().entry(user.id, user.id),
   ]);
 
+  const first = !mine && total === 0;
   const onWall = await withAvatars(shown.slice(0, maxShown));
 
   return (
     <>
       <div className="intro">
         <h1>Your wall</h1>
+        {first && <p>Sign it yourself first, nobody likes to be the first one. Then put it in your readme.</p>}
       </div>
+      <Mine login={wall.login} signed={mine?.status ?? null} first={first} />
 
-      <section>
-        <h2>{waiting.length ? `${waiting.length} waiting for you` : "Nobody is waiting"}</h2>
-        {waiting.length ? (
-          <List entries={waiting} actions={["shown", "hidden"]} />
-        ) : (
-          <p>New signatures land here first. Hiding one also stops that person from signing again.</p>
-        )}
-      </section>
+      {(!first || waiting.length > 0) && (
+        <section>
+          <h2>{waiting.length ? `${waiting.length} waiting for you` : "Nobody is waiting"}</h2>
+          {waiting.length ? (
+            <List entries={waiting} actions={["shown", "hidden"]} />
+          ) : (
+            <p>
+              New signatures land here first, and the wall in your readme says how many are waiting. Hiding one also
+              stops that person from signing again.
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="preview">
+        <Wall
+          login={wall.login}
+          theme={themes[wall.theme] ?? themes.sticky}
+          signatures={onWall}
+          total={total}
+          waiting={waiting.length}
+          links
+        />
         <div className="tabs" role="group" aria-label="Theme">
           {Object.entries(themes).map(([id, { name, by }]) => (
             <form key={id} action={setTheme.bind(null, id)}>
@@ -54,13 +72,10 @@ export default async function MyWall() {
             </form>
           ))}
         </div>
-        <Wall
-          login={wall.login}
-          theme={themes[wall.theme] ?? themes.sticky}
-          signatures={onWall}
-          total={total}
-          links
-        />
+        <p className="note">
+          People sign it on <a href={`/u/${wall.login}`}>{`${new URL(site).host}/u/${wall.login}`}</a>, you can send that
+          link to anyone.
+        </p>
       </section>
 
       <section>

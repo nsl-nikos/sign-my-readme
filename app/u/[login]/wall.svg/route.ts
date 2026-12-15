@@ -10,15 +10,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   const wall = isLogin(login) ? await store().wall(login) : null;
   if (!wall) return new Response("no wall here", { status: 404 });
 
-  const [signatures, total] = await Promise.all([
+  const [signatures, total, waiting] = await Promise.all([
     store().entries(wall.ownerId, "shown", maxShown).then(withAvatars),
     store().count(wall.ownerId, "shown"),
+    store().count(wall.ownerId, "waiting"),
   ]);
   // ?theme= so a readme can have one for dark mode and one for light
   const asked = request.nextUrl.searchParams.get("theme") ?? "";
   const id = Object.hasOwn(themes, asked) ? asked : wall.theme;
 
-  return new Response(renderWall({ login: wall.login, theme: themes[id] ?? themes.sticky, signatures, total }), {
+  const svg = renderWall({ login: wall.login, theme: themes[id] ?? themes.sticky, signatures, total, waiting });
+  return new Response(svg, {
     headers: {
       "content-type": "image/svg+xml; charset=utf-8",
       // github keeps its own copy for as long as this says, so a new signature takes up to 5 minutes

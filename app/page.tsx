@@ -1,8 +1,11 @@
 import { Try } from "@/components/Try";
+import { currentUser } from "@/lib/session";
 import { repo, snippet } from "@/lib/site";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ login?: string }> }) {
   const { login } = await searchParams;
+  const loggedIn = Boolean(await currentUser());
+  const start = loggedIn ? "/me" : "/api/login?next=/me";
   return (
     <>
       {login === "failed" && (
@@ -13,25 +16,25 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
       <div className="intro">
         <h1>A guestbook for your GitHub readme, signed by hand</h1>
         <p>
-          Everyone gets their own wall. You put yours in your GitHub profile, the people who visit it click it and draw
-          their name here, and once you approve it they are on your wall.
+          You get your own wall for your GitHub profile. People who visit it click the wall and draw their name, and you
+          pick who goes up.
         </p>
+        <a className="main" href={start}>
+          {loggedIn ? "Open your wall" : "Get your wall"}
+        </a>
       </div>
-      <Try />
+      <Try loggedIn={loggedIn} />
       <section className="steps">
         <h2>Get your own wall</h2>
         <ol>
           <li>
-            <a className="main" href="/api/login?next=/me">
-              Log in with GitHub
-            </a>
-            <span>Only your public profile, it can&apos;t touch your repos.</span>
+            <a href={start}>Log in with GitHub</a>, it only reads your public profile and can&apos;t touch your repos
           </li>
           <li>
             Paste the line you get in your profile readme, or in any project
             <code className="line">{snippet("your-name")}</code>
           </li>
-          <li>Approve the signatures you like, nothing shows up before that.</li>
+          <li>Approve the signatures you like, nothing shows up before that</li>
         </ol>
       </section>
       <section>

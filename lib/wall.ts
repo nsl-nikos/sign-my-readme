@@ -17,6 +17,10 @@ type Wall = {
   signatures: Signature[];
   // how many are approved, can be more than what fits
   total?: number;
+  // how many the owner didnt look at yet, they see it on their own profile that way
+  waiting?: number;
+  // which one is signed again first
+  first?: number;
 };
 
 export const wallWidth = 840;
@@ -34,13 +38,21 @@ const font = "ui-sans-serif,system-ui,-apple-system,'Segoe UI',Helvetica,Arial,s
 export const visible = <T extends Signature>(signatures: T[]): T[] =>
   signatures.filter((s) => s.strokes.length > 0).slice(0, maxShown);
 
+// the line under the signatures, empty when there is nothing to say
+export function footnote(shown: number, total = shown, waiting = 0): string {
+  const parts = [];
+  if (total > shown) parts.push(`and ${total - shown} more`);
+  if (waiting > 0) parts.push(`${waiting} waiting for approval`);
+  return parts.join(", ");
+}
+
 // where everything sits, for this many signatures and the empty spot after them
-export function layout(signatures: number, more = 0) {
+export function layout(signatures: number, note = "") {
   const count = signatures + 1;
   const rows = Math.ceil(count / columns);
   return {
     width: wallWidth,
-    height: edge * 2 + rows * spotHeight + (more > 0 ? footer : 0),
+    height: edge * 2 + rows * spotHeight + (note ? footer : 0),
     spot(index: number): Box {
       const row = Math.floor(index / columns);
       const inRow = row === rows - 1 ? count - row * columns : columns;
@@ -56,17 +68,17 @@ export function layout(signatures: number, more = 0) {
 }
 
 // github shows this inside an <img>, so no scripts, no outside fonts or images, only css animations
-export function renderWall({ login, theme, signatures, total = signatures.length }: Wall): string {
+export function renderWall({ login, theme, signatures, total = signatures.length, waiting, first }: Wall): string {
   const shown = visible(signatures);
-  const more = total - shown.length;
-  const { width, height, spot: place } = layout(shown.length, more);
+  const note = footnote(shown.length, total, waiting);
+  const { width, height, spot: place } = layout(shown.length, note);
   const spotAt = (index: number, seed: string): Spot => ({
     ...place(index),
     index,
     random: (n) => hash(`${seed}/${n}`),
   });
 
-  const times = timeline(shown);
+  const times = timeline(shown, first);
   const css: string[] = [];
   // apart from the ink, so the texture of a theme doesnt cover the pictures
   const names: string[] = [];
@@ -99,9 +111,9 @@ export function renderWall({ login, theme, signatures, total = signatures.length
       `</g>`,
   );
 
-  if (more > 0) {
+  if (note) {
     body.push(
-      `<text x="${width / 2}" y="${height - edge - 4}" text-anchor="middle" font-size="14" fill="${theme.label}">and ${more} more</text>`,
+      `<text x="${width / 2}" y="${height - edge - 4}" text-anchor="middle" font-size="14" fill="${theme.label}">${note}</text>`,
     );
   }
 
@@ -159,26 +171,26 @@ const textWidth = (text: string) =>
   [...text].reduce((sum, c) => sum + (/[fijlrt1-]/.test(c) ? 4.6 : /[mwMW]/.test(c) ? 11.8 : /[A-Z]/.test(c) ? 9 : 7.7), 0);
 
 // the wall is always full. one signature at a time is wiped and signed again, then the next one
-function timeline(signatures: Signature[]) {
+function timeline(signatures: Signature[], first = 0) {
   const pause = 0.9;
   const penUp = 0.12;
   const starts: number[] = [];
   const strokes: { from: number; to: number }[][] = [];
   let now = 1;
-  for (const signature of signatures) {
+  for (let turn = 0; turn < signatures.length; turn++) {
+    const index = (turn + first) % signatures.length;
+    const signature = signatures[index];
     const lengths = signature.strokes.map(strokeLength);
     const length = lengths.reduce((a, b) => a + b, 0);
     const writing = Math.min(2.4, Math.max(0.8, length / 900));
-    starts.push(now);
+    starts[index] = now;
     now += 0.25;
-    strokes.push(
-      lengths.map((l) => {
-        const from = now;
-        const to = from + Math.max(0.05, (writing * l) / length);
-        now = to + Math.min(penUp, 1.2 / lengths.length);
-        return { from, to };
-      }),
-    );
+    strokes[index] = lengths.map((l) => {
+      const from = now;
+      const to = from + Math.max(0.05, (writing * l) / length);
+      now = to + Math.min(penUp, 1.2 / lengths.length);
+      return { from, to };
+    });
     now += pause;
   }
   const total = Math.max(8, now + 1);

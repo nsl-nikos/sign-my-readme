@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import demo from "../lib/demo.json";
-import { layout, maxShown, renderWall } from "../lib/wall";
+import { footnote, layout, maxShown, renderWall } from "../lib/wall";
 import { themes } from "../themes";
 
 const many = Array.from({ length: 40 }, (_, i) => ({ login: `person-${i}`, strokes: demo[i % demo.length].strokes }));
@@ -50,6 +50,20 @@ test("shows the newest ones and counts the rest", () => {
   expect(svg).toContain(">person-0<");
   expect(svg).not.toContain(`>person-${maxShown}<`);
   expect(svg).toContain(`and ${40 - maxShown} more`);
+});
+
+test("says how many are waiting, so the owner sees it on their own profile", () => {
+  const wall = { login: "ana", theme: themes.sticky, signatures: demo };
+  expect(renderWall({ ...wall, waiting: 2 })).toContain(">2 waiting for approval<");
+  expect(renderWall({ ...wall, waiting: 0 })).not.toContain("waiting");
+  expect(height(renderWall({ ...wall, waiting: 2 }))).toBeGreaterThan(height(renderWall(wall)));
+  expect(footnote(15, 20, 3)).toBe("and 5 more, 3 waiting for approval");
+});
+
+test("the one that goes first is wiped before the others", () => {
+  const svg = renderWall({ login: "ana", theme: themes.sticky, signatures: demo, first: 4 });
+  const wiped = demo.map((_, i) => Number(svg.match(new RegExp(`@keyframes s${i}-0\\{0%,([\\d.]+)%`))![1]));
+  expect(Math.min(...wiped)).toBe(wiped[4]);
 });
 
 test("grows by rows of 4, the empty spot included", () => {

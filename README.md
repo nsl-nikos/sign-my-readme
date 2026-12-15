@@ -45,7 +45,7 @@ This one is real. Click it and leave your name.
 
 No profile readme yet? Make a public repo with the same name as your account and add a `README.md` to it, GitHub shows it on your profile.
 
-Nothing goes up before you approve it. Hiding a signature also stops that person from signing again.
+Nothing goes up before you approve it. When somebody is waiting your wall says so, so you see it on your own profile. Hiding a signature also stops that person from signing again.
 
 New signatures take up to 5 minutes to show up, GitHub keeps its own copy of the picture.
 
