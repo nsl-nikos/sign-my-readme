@@ -1,4 +1,6 @@
 export const site = (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+// what people paste in their readme, can be another address of the same site (see .env.example)
+const wallSite = (process.env.WALL_URL || site).replace(/\/$/, "");
 export const repo = "https://github.com/nsl-nikos/sign-my-readme";
 
 // letters, numbers and dashes, 39 at most. github has some old names that end in a dash
@@ -12,4 +14,5 @@ export function safePath(next: string | null | undefined): string {
   return url.origin === new URL(site).origin ? url.pathname + url.search : "/me";
 }
 
-export const snippet = (login: string) => `[![sign my readme](${site}/u/${login}/wall.svg)](${site}/u/${login})`;
+export const snippet = (login: string) => 
+  `[![sign my readme](${wallSite}/u/${login}/wall.svg)](${wallSite}/u/${login})`;
