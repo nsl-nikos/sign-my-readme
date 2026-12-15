@@ -1,0 +1,93 @@
+import postgres from "postgres";
+import type { Stroke } from "../strokes";
+import type { Entry, Status, Store, Wall } from "./types";
+
+type WallRow = { owner_id: string; login: string; theme: string };
+type EntryRow = { signer_id: string; signer_login: string; strokes: Stroke[]; status: Status; signed_at: Date };
+
+// bigint comes back as text
+const toWall = (row: WallRow): Wall => ({ ownerId: Number(row.owner_id), login: row.login, theme: row.theme });
+const toEntry = (row: EntryRow): Entry => ({
+  signerId: Number(row.signer_id),
+  login: row.signer_login,
+  strokes: row.strokes,
+  status: row.status,
+  signedAt: row.signed_at,
+});
+
+export function postgresStore(url: string, options: postgres.Options<{}> = {}): Store & { close(): Promise<void> } {
+  // prepare off because the supabase pooler doesnt keep prepared statements
+  const sql = postgres(url, { prepare: false, max: 3, ...options });
+
+  // somebody else can take a github name after a rename, the newest login wins
+  const freeLogin = (id: number, login: string) =>
+    sql`update walls set login = null where lower(login) = lower(${login}) and owner_id <> ${id}`;
+
+  return {
+    async seen({ id, login }) {
+      await freeLogin(id, login);
+      await sql`update walls set login = ${login} where owner_id = ${id}`;
+      await sql`update signatures set signer_login = ${login} where signer_id = ${id}`;
+    },
+    async openWall({ id, login }) {
+      await freeLogin(id, login);
+      const [row] = await sql<WallRow[]>`
+        insert into walls (owner_id, login) values (${id}, ${login})
+        on conflict (owner_id) do update set login = excluded.login
+        returning owner_id, login, theme`;
+      return toWall(row);
+    },
+    async wall(login) {
+      const [row] = await sql<WallRow[]>`select owner_id, login, theme from walls where lower(login) = lower(${login})`;
+      return row ? toWall(row) : null;
+    },
+    async setTheme(ownerId, theme) {
+      await sql`update walls set theme = ${theme} where owner_id = ${ownerId}`;
+    },
+    async deleteWall(ownerId) {
+      await sql`delete from walls where owner_id = ${ownerId}`;
+    },
+    async entries(ownerId, status, limit) {
+      const rows = await sql<EntryRow[]>`
+        select signer_id, signer_login, strokes, status, signed_at from signatures
+        where owner_id = ${ownerId} and status = ${status}
+        order by signed_at desc limit ${limit}`;
+      return rows.map(toEntry);
+    },
+    async count(ownerId, status) {
+      const [row] = await sql<{ count: number }[]>`
+        select count(*)::int as count from signatures where owner_id = ${ownerId} and status = ${status}`;
+      return row.count;
+    },
+    async entry(ownerId, signerId) {
+      const [row] = await sql<EntryRow[]>`
+        select signer_id, signer_login, strokes, status, signed_at from signatures
+        where owner_id = ${ownerId} and signer_id = ${signerId}`;
+      return row ? toEntry(row) : null;
+    },
+    async sign(ownerId, signer, strokes, status) {
+      const rows = await sql`
+        insert into signatures (owner_id, signer_id, signer_login, strokes, status)
+        values (${ownerId}, ${signer.id}, ${signer.login}, ${sql.json(strokes)}, ${status})
+        on conflict (owner_id, signer_id) do update
+          set signer_login = excluded.signer_login, strokes = excluded.strokes, status = excluded.status, signed_at = now()
+          where signatures.status <> 'hidden'
+        returning signer_id`;
+      return rows.length > 0;
+    },
+    async setStatus(ownerId, signerId, status) {
+      await sql`update signatures set status = ${status} where owner_id = ${ownerId} and signer_id = ${signerId}`;
+    },
+    async removeSignature(ownerId, signerId) {
+      await sql`delete from signatures where owner_id = ${ownerId} and signer_id = ${signerId} and status <> 'hidden'`;
+      await sql`update signatures set strokes = '[]' where owner_id = ${ownerId} and signer_id = ${signerId}`;
+    },
+    async signedToday(signerId) {
+      const [row] = await sql<{ count: number }[]>`
+        select count(*)::int as count from signatures
+        where signer_id = ${signerId} and signed_at > now() - interval '1 day'`;
+      return row.count;
+    },
+    close: () => sql.end(),
+  };
+}
